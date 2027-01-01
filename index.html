@@ -1,0 +1,3217 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description"
+    content="GWA Computation — General Weighted Average calculator with portal rounding, GPA % conversion, PDF download, class averaging, multi A.Y. local saving, dark mode, and offline support.">
+  <title>GWA Computation</title>
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="image/icon.png">
+  <link rel="shortcut icon" href="image/icon.png" type="image/png">
+  <link rel="apple-touch-icon" sizes="180x180" href="image/icon.png">
+
+  <!-- jsPDF CDN for real PDF downloads -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+
+  <style>
+    /* ================= 1. RESET & DESIGN TOKENS ================= */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg-gradient: linear-gradient(135deg, #4f6df5 0%, #764ba2 50%, #3b82f6 100%);
+      --text: #1e293b;
+      --muted: #475569;
+      --light: #64748b;
+      --accent: #3b82f6;
+      --success: #10b981;
+      --danger: #ef4444;
+
+      --glass-bg: linear-gradient(145deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.52));
+      --glass-bg-strong: linear-gradient(145deg, rgba(255, 255, 255, 0.86), rgba(255, 255, 255, 0.62));
+      --glass-card: linear-gradient(145deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.46));
+      --glass-card-sub: linear-gradient(145deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.36));
+      --glass-input: linear-gradient(145deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.48));
+      --glass-border: rgba(255, 255, 255, 0.78);
+      --glass-highlight: rgba(255, 255, 255, 0.95);
+      --glass-inner-dark: rgba(15, 23, 42, 0.08);
+
+      --shadow-sm: 0 4px 14px rgba(15, 23, 42, 0.10), 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 12px 28px rgba(15, 23, 42, 0.16), 0 2px 6px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 24px 60px rgba(15, 23, 42, 0.28), 0 8px 18px rgba(15, 23, 42, 0.16);
+
+      --header-gradient: linear-gradient(135deg, rgba(79, 172, 254, 0.92) 0%, rgba(0, 242, 254, 0.88) 100%);
+      --table-header-bg: linear-gradient(145deg, rgba(241, 245, 249, 0.82), rgba(226, 232, 240, 0.62));
+      --table-border: rgba(203, 213, 225, 0.65);
+      --table-border-strong: rgba(148, 163, 184, 0.55);
+      --result-bg: linear-gradient(145deg, rgba(240, 249, 255, 0.66), rgba(224, 242, 254, 0.42));
+      --total-row-bg: rgba(241, 245, 249, 0.85);
+      --btn-secondary-bg: linear-gradient(145deg, rgba(255, 255, 255, 0.78), rgba(241, 245, 249, 0.58));
+      --btn-secondary-hover: linear-gradient(145deg, rgba(255, 255, 255, 0.95), rgba(241, 245, 249, 0.78));
+      --btn-secondary-text: #1e293b;
+      --divider: rgba(148, 163, 184, 0.4);
+      --footer-text: #f1f5f9;
+    }
+
+    body.dark-mode {
+      --bg-gradient: linear-gradient(135deg, #090d1f 0%, #17143a 50%, #0c1e3e 100%);
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --light: #cbd5e1;
+      --accent: #38bdf8;
+      --success: #34d399;
+      --danger: #f87171;
+
+      --glass-bg: linear-gradient(145deg, rgba(30, 41, 59, 0.76), rgba(15, 23, 42, 0.58));
+      --glass-bg-strong: linear-gradient(145deg, rgba(30, 41, 59, 0.86), rgba(15, 23, 42, 0.68));
+      --glass-card: linear-gradient(145deg, rgba(30, 41, 59, 0.72), rgba(15, 23, 42, 0.52));
+      --glass-card-sub: linear-gradient(145deg, rgba(30, 41, 59, 0.62), rgba(15, 23, 42, 0.44));
+      --glass-input: linear-gradient(145deg, rgba(15, 23, 42, 0.68), rgba(30, 41, 59, 0.48));
+      --glass-border: rgba(148, 163, 184, 0.28);
+      --glass-highlight: rgba(255, 255, 255, 0.22);
+      --glass-inner-dark: rgba(0, 0, 0, 0.35);
+
+      --shadow-sm: 0 6px 16px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      --shadow-md: 0 14px 32px rgba(0, 0, 0, 0.50), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      --shadow-lg: 0 28px 70px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+
+      --header-gradient: linear-gradient(135deg, rgba(29, 78, 216, 0.88) 0%, rgba(14, 165, 233, 0.86) 100%);
+      --table-header-bg: linear-gradient(145deg, rgba(15, 23, 42, 0.82), rgba(30, 41, 59, 0.62));
+      --table-border: rgba(51, 65, 85, 0.75);
+      --table-border-strong: rgba(100, 116, 139, 0.55);
+      --result-bg: linear-gradient(145deg, rgba(15, 23, 42, 0.56), rgba(23, 37, 84, 0.38));
+      --total-row-bg: rgba(15, 23, 42, 0.85);
+      --btn-secondary-bg: linear-gradient(145deg, rgba(51, 65, 85, 0.78), rgba(30, 41, 59, 0.58));
+      --btn-secondary-hover: linear-gradient(145deg, rgba(71, 85, 105, 0.88), rgba(51, 65, 85, 0.72));
+      --btn-secondary-text: #e2e8f0;
+      --divider: rgba(71, 85, 105, 0.55);
+      --footer-text: #cbd5e1;
+    }
+
+    html,
+    body {
+      width: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg-gradient);
+      min-height: 100vh;
+      padding: max(24px, env(safe-area-inset-top)) max(32px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(32px, env(safe-area-inset-left));
+      color: var(--text);
+      transition: background 0.35s ease, color 0.35s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    body.transitioning {
+      overflow: hidden;
+    }
+
+    /* ================= 2. SHARED GLASS & BUTTON UTILITIES ================= */
+    .glass-surface {
+      backdrop-filter: blur(18px) saturate(145%);
+      -webkit-backdrop-filter: blur(18px) saturate(145%);
+      border: 1px solid var(--glass-border);
+      box-shadow:
+        inset 0 1.5px 0 var(--glass-highlight),
+        inset 0 -1.5px 0 var(--glass-inner-dark),
+        var(--shadow-md);
+    }
+
+    .app-wrapper {
+      width: 100%;
+      max-width: 1160px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      position: relative;
+      z-index: 2;
+      transform-origin: center 35%;
+    }
+
+    #mathCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 1;
+      transition: opacity 0.4s ease;
+    }
+
+    /* ================= 3. LANDING PAGE ================= */
+    #landingPage {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      width: 100%;
+      max-width: 1160px;
+      position: relative;
+      z-index: 2;
+      padding: 10px 0 12px;
+      transform-origin: center 35%;
+      will-change: transform, opacity, filter;
+    }
+
+    #landingPage.hidden {
+      display: none;
+    }
+
+    #landingPage.landing-enter {
+      animation: landingEnter 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    #landingPage.landing-exit {
+      pointer-events: none;
+      animation: landingExit 0.38s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+
+    #appWrapper.app-enter {
+      animation: appEnter 0.56s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    #appWrapper.app-exit {
+      pointer-events: none;
+      animation: appExit 0.34s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+
+    @keyframes landingEnter {
+      from {
+        opacity: 0;
+        transform: translateY(24px) scale(0.97);
+        filter: blur(4px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+      }
+    }
+
+    @keyframes landingExit {
+      from {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+      }
+
+      to {
+        opacity: 0;
+        transform: translateY(-22px) scale(0.965);
+        filter: blur(5px);
+      }
+    }
+
+    @keyframes appEnter {
+      from {
+        opacity: 0;
+        transform: translateY(30px) scale(0.972);
+        filter: blur(4px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+      }
+    }
+
+    @keyframes appExit {
+      from {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+      }
+
+      to {
+        opacity: 0;
+        transform: translateY(22px) scale(0.97);
+        filter: blur(4px);
+      }
+    }
+
+    #appWrapper.app-enter header,
+    #appWrapper.app-enter .student-info,
+    #appWrapper.app-enter .subjects-table,
+    #appWrapper.app-enter .btn-row,
+    #appWrapper.app-enter .actions {
+      animation: sectionRise 0.52s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    #appWrapper.app-enter .student-info {
+      animation-delay: 0.06s;
+    }
+
+    #appWrapper.app-enter .subjects-table {
+      animation-delay: 0.11s;
+    }
+
+    #appWrapper.app-enter .btn-row {
+      animation-delay: 0.16s;
+    }
+
+    #appWrapper.app-enter .actions {
+      animation-delay: 0.21s;
+    }
+
+    @keyframes sectionRise {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .landing-hero {
+      background: var(--glass-bg-strong);
+      backdrop-filter: blur(22px) saturate(150%);
+      -webkit-backdrop-filter: blur(22px) saturate(150%);
+      border: 1px solid var(--glass-border);
+      border-radius: 26px;
+      padding: 52px 36px 46px;
+      text-align: center;
+      box-shadow:
+        inset 0 2px 0 var(--glass-highlight),
+        inset 0 -2px 0 var(--glass-inner-dark),
+        var(--shadow-lg);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .landing-hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.36) 0%, rgba(255, 255, 255, 0.04) 42%, transparent 60%);
+    }
+
+    .landing-logo {
+      width: 96px;
+      height: 96px;
+      border-radius: 24px;
+      object-fit: cover;
+      margin: 0 auto 18px;
+      display: block;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+      border: 3px solid rgba(255, 255, 255, 0.65);
+      background: #0f172a;
+      position: relative;
+      z-index: 1;
+    }
+
+    .landing-hero h1 {
+      font-size: clamp(2rem, 4vw, 3rem);
+      margin-bottom: 12px;
+      letter-spacing: -0.5px;
+      color: var(--text);
+      position: relative;
+      z-index: 1;
+    }
+
+    .landing-tagline {
+      font-size: clamp(0.98rem, 1.6vw, 1.18rem);
+      color: var(--muted);
+      max-width: 640px;
+      margin: 0 auto 28px;
+      line-height: 1.6;
+      position: relative;
+      z-index: 1;
+    }
+
+    .landing-cta-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .btn-hero-primary {
+      background: linear-gradient(145deg, #5eb6ff 0%, #00e5ff 100%);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      padding: 15px 38px;
+      border-radius: 14px;
+      font-size: 1.08rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow:
+        inset 0 2px 0 rgba(255, 255, 255, 0.55),
+        inset 0 -2px 0 rgba(0, 0, 0, 0.15),
+        0 10px 26px rgba(79, 172, 254, 0.45);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
+    }
+
+    .btn-hero-primary:hover {
+      transform: translateY(-3px) scale(1.025);
+      box-shadow:
+        inset 0 2px 0 rgba(255, 255, 255, 0.7),
+        0 16px 34px rgba(79, 172, 254, 0.6);
+    }
+
+    .btn-hero-primary:active {
+      transform: translateY(-1px) scale(0.99);
+    }
+
+    .landing-features {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    .feature-card {
+      background: var(--glass-card);
+      border-radius: 18px;
+      padding: 22px 20px;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .feature-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.3), transparent 50%);
+    }
+
+    .feature-card:hover {
+      transform: translateY(-6px) rotateX(2deg);
+      box-shadow:
+        inset 0 2px 0 var(--glass-highlight),
+        0 20px 42px rgba(15, 23, 42, 0.28);
+    }
+
+    .feature-card h3 {
+      font-size: 0.98rem;
+      margin-bottom: 6px;
+      color: var(--text);
+      position: relative;
+    }
+
+    .feature-card p {
+      font-size: 0.86rem;
+      color: var(--muted);
+      line-height: 1.5;
+      position: relative;
+    }
+
+    /* ================= 4. MAIN CONTAINER & HEADER ================= */
+    .container {
+      width: 100%;
+      background: var(--glass-bg);
+      backdrop-filter: blur(22px) saturate(155%);
+      -webkit-backdrop-filter: blur(22px) saturate(155%);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      box-shadow:
+        inset 0 2px 0 var(--glass-highlight),
+        inset 0 -2px 0 var(--glass-inner-dark),
+        var(--shadow-lg);
+      overflow: hidden;
+      transition: background 0.35s ease, border-color 0.35s ease;
+      position: relative;
+    }
+
+    header {
+      background: var(--header-gradient);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: #fff;
+      padding: 34px 290px 34px 40px;
+      text-align: center;
+      position: relative;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.35);
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45), inset 0 -1px 0 rgba(0, 0, 0, 0.12);
+      transition: background 0.35s ease;
+    }
+
+    header h1 {
+      font-size: 2.2rem;
+      margin-bottom: 8px;
+      letter-spacing: -0.3px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    header p {
+      opacity: 0.94;
+      font-size: 1rem;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    header.text-switching h1,
+    header.text-switching p {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+
+    .header-actions {
+      position: absolute;
+      top: 50%;
+      right: 20px;
+      transform: translateY(-50%);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 100;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .home-btn,
+    .class-btn,
+    .settings-btn {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.16));
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.55), 0 4px 12px rgba(0, 0, 0, 0.18);
+      transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+      white-space: nowrap;
+    }
+
+    .home-btn {
+      padding: 9px 12px;
+      font-size: 0.85rem;
+    }
+
+    .class-btn {
+      padding: 9px 13px;
+      font-size: 0.85rem;
+    }
+
+    .settings-btn {
+      padding: 9px 15px;
+      font-size: 0.88rem;
+    }
+
+    .home-btn:hover,
+    .class-btn:hover,
+    .settings-btn:hover {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.48), rgba(255, 255, 255, 0.26));
+      transform: translateY(-1px) scale(1.03);
+      box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.7), 0 6px 16px rgba(0, 0, 0, 0.22);
+    }
+
+    .save-indicator {
+      position: fixed;
+      left: 50%;
+      bottom: max(24px, env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(10px);
+      background: rgba(15, 23, 42, 0.86);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 10px;
+      pointer-events: none;
+      z-index: 200;
+      font-size: 0.88rem;
+      font-weight: 600;
+      opacity: 0;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .save-indicator.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ================= 5. PAGE TRANSITIONS & SHARED LAYOUTS ================= */
+    .pages-viewport {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .page {
+      padding: 36px 40px 40px;
+      will-change: transform, opacity;
+    }
+
+    .page.page-enter {
+      animation: pageEnter 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .page.page-exit {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      pointer-events: none;
+      animation: pageExit 0.22s cubic-bezier(0.4, 0, 1, 1) forwards;
+    }
+
+    @keyframes pageEnter {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.992);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes pageExit {
+      from {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+
+      to {
+        opacity: 0;
+        transform: translateY(-10px) scale(0.994);
+      }
+    }
+
+    .settings-header {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin-bottom: 28px;
+      padding-bottom: 16px;
+      border-bottom: 2px solid var(--divider);
+    }
+
+    .back-btn {
+      background: var(--btn-secondary-bg);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--glass-border);
+      box-shadow: inset 0 1.5px 0 var(--glass-highlight), var(--shadow-sm);
+      color: var(--btn-secondary-text);
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+    }
+
+    .back-btn:hover {
+      background: var(--btn-secondary-hover);
+      transform: translateX(-2px);
+      box-shadow: inset 0 1.5px 0 var(--glass-highlight), var(--shadow-md);
+    }
+
+    .settings-header h2 {
+      font-size: 1.6rem;
+      color: var(--text);
+    }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .settings-full {
+      grid-column: 1 / -1;
+    }
+
+    .setting-card {
+      background: var(--glass-card-sub);
+      border-radius: 16px;
+      padding: 22px 24px;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .setting-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.24), transparent 48%);
+      border-radius: inherit;
+    }
+
+    .setting-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .setting-card h3 {
+      font-size: 1.02rem;
+      color: var(--text);
+      margin-bottom: 6px;
+      position: relative;
+    }
+
+    .setting-card p {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+      line-height: 1.55;
+      position: relative;
+    }
+
+    .setting-card p:last-child {
+      margin-bottom: 0;
+    }
+
+    .setting-card ul {
+      margin: 8px 0 0 20px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.55;
+      position: relative;
+    }
+
+    .setting-card ul li {
+      margin-bottom: 5px;
+    }
+
+    .disclaimer-card {
+      border-left: 4px solid #f59e0b;
+    }
+
+    body.dark-mode .disclaimer-card {
+      border-left-color: #fbbf24;
+    }
+
+    .setting-card select {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--glass-border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      background: var(--glass-input);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: inset 0 2px 4px rgba(15, 23, 42, 0.08);
+      color: var(--text);
+      cursor: pointer;
+      transition: border-color 0.3s, box-shadow 0.3s;
+      position: relative;
+    }
+
+    .setting-card select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.22);
+    }
+
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .toggle-text h3 {
+      margin-bottom: 4px;
+    }
+
+    .toggle-text p {
+      margin-bottom: 0;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 56px;
+      height: 32px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(145deg, #cbd5e1, #94a3b8);
+      transition: .3s;
+      border-radius: 34px;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 24px;
+      width: 24px;
+      left: 4px;
+      bottom: 4px;
+      background: linear-gradient(145deg, #ffffff, #e2e8f0);
+      transition: .3s cubic-bezier(0.22, 1, 0.36, 1);
+      border-radius: 50%;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25), inset 0 1px 0 #fff;
+    }
+
+    .switch input:checked+.slider {
+      background: linear-gradient(145deg, #38bdf8, #2563eb);
+    }
+
+    .switch input:checked+.slider:before {
+      transform: translateX(24px);
+    }
+
+    /* ================= 6. FORM & TABLES ================= */
+    .student-info {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .student-info input {
+      width: 100%;
+      min-width: 0;
+      padding: 13px 16px;
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      font-size: 1rem;
+      background: var(--glass-input);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow:
+        inset 0 2px 5px rgba(15, 23, 42, 0.10),
+        inset 0 1px 0 rgba(255, 255, 255, 0.45),
+        0 2px 6px rgba(15, 23, 42, 0.06);
+      color: var(--text);
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+    .student-info input::placeholder {
+      color: var(--muted);
+    }
+
+    .student-info input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: inset 0 2px 5px rgba(15, 23, 42, 0.08), 0 0 0 3px rgba(59, 130, 246, 0.22);
+    }
+
+    .subjects-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0 10px;
+      margin-bottom: 18px;
+    }
+
+    .subjects-table th {
+      background: var(--table-header-bg);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      padding: 11px 14px;
+      text-align: left;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      color: var(--muted);
+      border-top: 1px solid var(--glass-border);
+      border-bottom: 1px solid var(--table-border-strong);
+      box-shadow: inset 0 1px 0 var(--glass-highlight);
+    }
+
+    .subjects-table th:first-child {
+      border-left: 1px solid var(--glass-border);
+      border-radius: 10px 0 0 10px;
+    }
+
+    .subjects-table th:last-child {
+      border-right: 1px solid var(--glass-border);
+      border-radius: 0 10px 10px 0;
+    }
+
+    .subjects-table td {
+      padding: 8px;
+      background: var(--glass-card-sub);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-top: 1px solid var(--glass-border);
+      border-bottom: 1px solid var(--glass-border);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    .subjects-table td:first-child {
+      border-left: 1px solid var(--glass-border);
+      border-radius: 10px 0 0 10px;
+    }
+
+    .subjects-table td:last-child {
+      border-right: 1px solid var(--glass-border);
+      border-radius: 0 10px 10px 0;
+      text-align: center;
+    }
+
+    .subjects-table th:nth-child(2),
+    .subjects-table td:nth-child(2) {
+      width: 140px;
+    }
+
+    .subjects-table th:nth-child(3),
+    .subjects-table td:nth-child(3) {
+      width: 150px;
+    }
+
+    .subjects-table th:last-child,
+    .subjects-table td:last-child {
+      width: 56px;
+    }
+
+    .subjects-table input {
+      width: 100%;
+      min-width: 0;
+      padding: 10px 12px;
+      border: 1px solid var(--glass-border);
+      border-radius: 8px;
+      font-size: 0.96rem;
+      background: var(--glass-input);
+      box-shadow: inset 0 2px 4px rgba(15, 23, 42, 0.08);
+      color: var(--text);
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+    .subjects-table input::placeholder {
+      color: var(--muted);
+    }
+
+    .subjects-table input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+    }
+
+    .subjects-table input[type="number"] {
+      text-align: center;
+    }
+
+    /* ================= 7. BUTTONS ================= */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 26px;
+    }
+
+    .btn {
+      padding: 12px 26px;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-primary {
+      background: linear-gradient(145deg, #5eb6ff 0%, #00e5ff 100%);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.55), 0 8px 20px rgba(79, 172, 254, 0.4);
+    }
+
+    .btn-primary:hover {
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.7), 0 12px 26px rgba(79, 172, 254, 0.55);
+    }
+
+    .btn-pdf {
+      background: linear-gradient(145deg, rgba(220, 38, 38, 0.92), rgba(185, 28, 28, 0.78));
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.45), 0 6px 16px rgba(220, 38, 38, 0.35);
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .btn-pdf:hover {
+      transform: translateY(-2px);
+      box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.6), 0 10px 22px rgba(220, 38, 38, 0.45);
+    }
+
+    .btn-danger {
+      background: linear-gradient(145deg, #ff7b7b, #ef4444);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.45), 0 3px 8px rgba(239, 68, 68, 0.28);
+      padding: 7px 13px;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+
+    .btn-add {
+      background: linear-gradient(145deg, rgba(110, 231, 183, 0.92), rgba(52, 211, 153, 0.75));
+      color: #065f46;
+      border: 1px solid rgba(52, 211, 153, 0.85);
+      box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.65), 0 4px 12px rgba(16, 185, 129, 0.18);
+      padding: 11px 22px;
+      font-size: 0.96rem;
+    }
+
+    body.dark-mode .btn-add {
+      background: linear-gradient(145deg, rgba(5, 150, 105, 0.88), rgba(4, 120, 87, 0.72));
+      color: #ecfdf5;
+      border-color: rgba(16, 185, 129, 0.55);
+    }
+
+    .btn-save-ay {
+      background: linear-gradient(145deg, rgba(254, 243, 199, 0.92), rgba(253, 230, 138, 0.72));
+      color: #92400e;
+      border: 1px solid rgba(253, 230, 138, 0.95);
+      box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.75), 0 4px 12px rgba(146, 64, 14, 0.14);
+      padding: 11px 20px;
+      border-radius: 10px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s, background 0.2s;
+    }
+
+    .btn-save-ay:hover {
+      transform: translateY(-2px);
+    }
+
+    body.dark-mode .btn-save-ay {
+      background: linear-gradient(145deg, rgba(120, 53, 15, 0.82), rgba(85, 35, 8, 0.68));
+      color: #fef3c7;
+      border-color: rgba(180, 83, 9, 0.65);
+    }
+
+    .btn-new-ay {
+      background: linear-gradient(145deg, rgba(224, 231, 255, 0.92), rgba(199, 210, 254, 0.72));
+      color: #3730a3;
+      border: 1px solid rgba(199, 210, 254, 0.95);
+      box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.75), 0 4px 12px rgba(55, 48, 163, 0.14);
+      padding: 11px 20px;
+      border-radius: 10px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s, background 0.2s;
+    }
+
+    .btn-new-ay:hover {
+      transform: translateY(-2px);
+    }
+
+    body.dark-mode .btn-new-ay {
+      background: linear-gradient(145deg, rgba(49, 46, 129, 0.84), rgba(30, 27, 90, 0.7));
+      color: #e0e7ff;
+      border-color: rgba(99, 102, 241, 0.55);
+    }
+
+    .btn-sample {
+      background: linear-gradient(145deg, rgba(237, 233, 254, 0.92), rgba(221, 214, 254, 0.72));
+      color: #5b21b6;
+      border: 1px solid rgba(196, 181, 253, 0.85);
+      box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.7), 0 4px 12px rgba(91, 33, 182, 0.14);
+      padding: 11px 20px;
+      border-radius: 10px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      position: relative;
+    }
+
+    .btn-sample:hover {
+      transform: translateY(-2px);
+      box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.8), 0 8px 18px rgba(91, 33, 182, 0.22);
+    }
+
+    body.dark-mode .btn-sample {
+      background: linear-gradient(145deg, rgba(76, 29, 149, 0.82), rgba(49, 16, 100, 0.68));
+      color: #ede9fe;
+      border-color: rgba(139, 92, 246, 0.5);
+    }
+
+    .clear-data-btn {
+      background: linear-gradient(145deg, rgba(254, 226, 226, 0.92), rgba(254, 202, 202, 0.72));
+      color: #991b1b;
+      border: 1px solid rgba(252, 165, 165, 0.9);
+      box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.65), 0 4px 12px rgba(153, 27, 27, 0.14);
+      padding: 11px 20px;
+      border-radius: 10px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s, background 0.2s;
+      position: relative;
+    }
+
+    .clear-data-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    body.dark-mode .clear-data-btn {
+      background: linear-gradient(145deg, rgba(127, 29, 29, 0.82), rgba(91, 17, 17, 0.68));
+      color: #fee2e2;
+      border-color: rgba(185, 28, 28, 0.6);
+    }
+
+    /* ================= 8. RESULT PANEL ================= */
+    .result {
+      background: var(--result-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-radius: 18px;
+      padding: 28px;
+      display: none;
+      border: 1px solid var(--glass-border);
+      box-shadow:
+        inset 0 1.5px 0 var(--glass-highlight),
+        inset 0 -1.5px 0 var(--glass-inner-dark),
+        var(--shadow-md);
+      animation: pageEnter 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .result.show {
+      display: block;
+    }
+
+    .result-top-bar {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 18px;
+    }
+
+    .result-layout {
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .result-left,
+    .result-right {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .gwa-display {
+      background: var(--glass-card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-radius: 16px;
+      padding: 24px 20px;
+      text-align: center;
+      border: 1px solid var(--glass-border);
+      box-shadow: inset 0 1.5px 0 var(--glass-highlight), var(--shadow-sm);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .gwa-display::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.26), transparent 50%);
+    }
+
+    .gwa-label {
+      font-size: 0.85rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 10px;
+      position: relative;
+    }
+
+    .gwa-value {
+      font-size: 3.3rem;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1;
+      text-shadow: 0 3px 14px rgba(59, 130, 246, 0.35);
+      position: relative;
+    }
+
+    .gwa-conversion {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--divider);
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      position: relative;
+    }
+
+    .conv-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .conv-label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+    }
+
+    .conv-val {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .gwa-raw {
+      margin-top: 10px;
+      font-size: 0.84rem;
+      color: var(--light);
+      line-height: 1.4;
+      position: relative;
+    }
+
+    .gwa-remark {
+      margin-top: 10px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      position: relative;
+    }
+
+    .remark-pass {
+      color: var(--success);
+    }
+
+    .remark-fail {
+      color: var(--danger);
+    }
+
+    .summary-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .stat {
+      background: var(--glass-card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: 14px 10px;
+      border-radius: 14px;
+      text-align: center;
+      border: 1px solid var(--glass-border);
+      box-shadow: inset 0 1.5px 0 var(--glass-highlight), var(--shadow-sm);
+      transition: transform 0.2s ease;
+    }
+
+    .stat:hover {
+      transform: translateY(-2px);
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .breakdown {
+      background: var(--glass-card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-radius: 16px;
+      padding: 18px;
+      border: 1px solid var(--glass-border);
+      box-shadow: inset 0 1.5px 0 var(--glass-highlight), var(--shadow-sm);
+      overflow-x: auto;
+    }
+
+    .breakdown table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .breakdown th,
+    .breakdown td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--table-border);
+    }
+
+    .breakdown th {
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .breakdown td:last-child,
+    .breakdown th:last-child {
+      text-align: right;
+    }
+
+    .result-student-box {
+      padding: 16px 20px;
+      background: var(--glass-card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 14px;
+      box-shadow: inset 0 1.5px 0 var(--glass-highlight), var(--shadow-sm);
+      border: 1px solid var(--glass-border);
+      word-break: break-word;
+    }
+
+    .result-student-box .student-name {
+      font-size: 1.1rem;
+      color: var(--text);
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .result-student-box .student-meta {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .sample-preview-box {
+      background: var(--glass-card);
+      border-radius: 14px;
+      padding: 18px;
+      margin: 20px 0;
+      overflow-x: auto;
+    }
+
+    .sample-preview-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .sample-preview-table th,
+    .sample-preview-table td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--table-border);
+      font-size: 0.94rem;
+    }
+
+    .sample-preview-table th {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .sample-preview-table td:last-child,
+    .sample-preview-table th:last-child {
+      text-align: right;
+    }
+
+    .sample-preview-table tr.total-preview td {
+      font-weight: 700;
+      border-bottom: none;
+      background: var(--total-row-bg);
+    }
+
+    /* ================= 9. SAVED RECORDS & CLASS TABLE ================= */
+    .ay-records {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .ay-record {
+      background: var(--glass-card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      border-radius: 14px;
+      padding: 15px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      box-shadow: inset 0 1.5px 0 var(--glass-highlight), var(--shadow-sm);
+      transition: transform 0.2s ease;
+    }
+
+    .ay-record:hover {
+      transform: translateY(-2px);
+    }
+
+    .ay-record-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .ay-record-title {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--text);
+      margin-bottom: 3px;
+      word-break: break-word;
+    }
+
+    .ay-record-sub {
+      font-size: 0.85rem;
+      color: var(--muted);
+      word-break: break-word;
+    }
+
+    .ay-record-actions {
+      display: flex;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .btn-sm {
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 2px 6px rgba(0, 0, 0, 0.1);
+      transition: transform 0.15s;
+    }
+
+    .btn-sm:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-load {
+      background: linear-gradient(145deg, #e0f2fe, #bae6fd);
+      color: #1e40af;
+      border-color: rgba(147, 197, 253, 0.8);
+    }
+
+    body.dark-mode .btn-load {
+      background: linear-gradient(145deg, rgba(30, 58, 138, 0.9), rgba(23, 37, 84, 0.75));
+      color: #dbeafe;
+      border-color: rgba(59, 130, 246, 0.45);
+    }
+
+    .btn-del {
+      background: linear-gradient(145deg, #fee2e2, #fecaca);
+      color: #991b1b;
+      border-color: rgba(252, 165, 165, 0.8);
+    }
+
+    body.dark-mode .btn-del {
+      background: linear-gradient(145deg, rgba(127, 29, 29, 0.9), rgba(90, 20, 20, 0.75));
+      color: #fee2e2;
+      border-color: rgba(239, 68, 68, 0.4);
+    }
+
+    .empty-db {
+      font-size: 0.9rem;
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    .class-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .class-table-wrap {
+      background: var(--glass-card);
+      border-radius: 14px;
+      padding: 14px;
+      overflow-x: auto;
+      border: 1px solid var(--glass-border);
+      margin-bottom: 18px;
+    }
+
+    .class-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 680px;
+    }
+
+    .class-table th,
+    .class-table td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--table-border);
+      font-size: 0.92rem;
+    }
+
+    .class-table th {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .class-table td:last-child,
+    .class-table th:last-child {
+      text-align: right;
+    }
+
+    .class-table td:first-child,
+    .class-table th:first-child {
+      text-align: center;
+      width: 44px;
+    }
+
+    .class-checkbox {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .class-remark-badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .badge-pass {
+      background: rgba(16, 185, 129, 0.18);
+      color: #059669;
+    }
+
+    body.dark-mode .badge-pass {
+      background: rgba(16, 185, 129, 0.25);
+      color: #34d399;
+    }
+
+    .badge-fail {
+      background: rgba(239, 68, 68, 0.18);
+      color: #dc2626;
+    }
+
+    body.dark-mode .badge-fail {
+      background: rgba(239, 68, 68, 0.25);
+      color: #f87171;
+    }
+
+    .class-actions-bar {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 6px;
+    }
+
+    .selection-hint {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    footer.app-footer {
+      text-align: center;
+      font-size: 0.84rem;
+      color: var(--footer-text);
+      padding: 6px 12px 2px;
+      line-height: 1.55;
+      word-break: break-word;
+      position: relative;
+      z-index: 2;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+    }
+
+    footer.app-footer strong {
+      color: #fff;
+      font-weight: 600;
+    }
+
+    /* ================= 10. RESPONSIVE BREAKPOINTS ================= */
+    @media (min-width: 1440px) {
+
+      .app-wrapper,
+      #landingPage {
+        max-width: 1220px;
+      }
+    }
+
+    @media (max-width: 1024px) {
+      .landing-features {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .class-summary-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 960px) {
+      body {
+        padding: 16px;
+      }
+
+      .app-wrapper,
+      #landingPage {
+        max-width: 820px;
+      }
+
+      header {
+        padding: 28px 24px;
+      }
+
+      .header-actions {
+        position: static;
+        transform: none;
+        justify-content: center;
+        margin-top: 12px;
+      }
+
+      header h1 {
+        font-size: 1.85rem;
+      }
+
+      .page {
+        padding: 28px;
+      }
+
+      .result-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .settings-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 10px;
+        justify-content: flex-start;
+      }
+
+      .app-wrapper {
+        gap: 10px;
+      }
+
+      .container {
+        border-radius: 16px;
+      }
+
+      header {
+        padding: 20px 14px 18px;
+      }
+
+      header h1 {
+        font-size: 1.35rem;
+        margin-bottom: 4px;
+      }
+
+      header p {
+        font-size: 0.82rem;
+      }
+
+      .header-actions {
+        gap: 6px;
+        margin-top: 10px;
+      }
+
+      .home-btn,
+      .class-btn,
+      .settings-btn {
+        padding: 7px 11px;
+        font-size: 0.78rem;
+        min-height: 36px;
+      }
+
+      .page {
+        padding: 16px;
+      }
+
+      .landing-hero {
+        padding: 32px 18px 28px;
+        border-radius: 20px;
+      }
+
+      .landing-logo {
+        width: 76px;
+        height: 76px;
+        border-radius: 18px;
+      }
+
+      .landing-cta-row {
+        flex-direction: column;
+      }
+
+      .btn-hero-primary {
+        width: 100%;
+        text-align: center;
+        padding: 13px 18px;
+      }
+
+      .landing-features {
+        grid-template-columns: 1fr;
+      }
+
+      .student-info {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .student-info input {
+        padding: 12px;
+        font-size: 0.95rem;
+      }
+
+      .subjects-table th,
+      .subjects-table td {
+        padding: 6px 4px;
+      }
+
+      .subjects-table th {
+        font-size: 0.72rem;
+      }
+
+      .subjects-table input {
+        padding: 9px 6px;
+        font-size: 0.88rem;
+      }
+
+      .subjects-table th:nth-child(2),
+      .subjects-table td:nth-child(2) {
+        width: 68px;
+      }
+
+      .subjects-table th:nth-child(3),
+      .subjects-table td:nth-child(3) {
+        width: 74px;
+      }
+
+      .subjects-table td:last-child {
+        width: 42px;
+      }
+
+      .btn-danger {
+        padding: 6px 9px;
+        font-size: 0.82rem;
+        min-height: 36px;
+      }
+
+      .btn-row {
+        gap: 8px;
+      }
+
+      .btn-row button {
+        flex: 1 1 auto;
+        text-align: center;
+        padding: 11px 12px;
+        font-size: 0.86rem;
+      }
+
+      .btn {
+        padding: 12px 18px;
+        font-size: 0.95rem;
+      }
+
+      .actions .btn-primary {
+        width: 100%;
+      }
+
+      .result {
+        padding: 16px;
+      }
+
+      .gwa-display {
+        padding: 18px 14px;
+      }
+
+      .gwa-value {
+        font-size: 2.4rem;
+      }
+
+      .summary-stats {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+      }
+
+      .stat-value {
+        font-size: 1.15rem;
+      }
+
+      .breakdown {
+        padding: 10px;
+      }
+
+      .breakdown th,
+      .breakdown td {
+        padding: 8px 6px;
+        font-size: 0.86rem;
+      }
+
+      .settings-header {
+        gap: 10px;
+        margin-bottom: 16px;
+        padding-bottom: 12px;
+      }
+
+      .settings-header h2 {
+        font-size: 1.2rem;
+      }
+
+      .back-btn {
+        padding: 8px 12px;
+        font-size: 0.84rem;
+      }
+
+      .setting-card {
+        padding: 15px;
+      }
+
+      .toggle-row {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .ay-record {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .ay-record-actions {
+        width: 100%;
+        justify-content: flex-end;
+      }
+
+      footer.app-footer {
+        font-size: 0.76rem;
+        padding-top: 6px;
+      }
+
+      .class-summary-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+      }
+
+      .class-actions-bar button {
+        flex: 1 1 auto;
+        text-align: center;
+      }
+    }
+
+    @media (max-width: 380px) {
+
+      .subjects-table th:nth-child(2),
+      .subjects-table td:nth-child(2) {
+        width: 56px;
+      }
+
+      .subjects-table th:nth-child(3),
+      .subjects-table td:nth-child(3) {
+        width: 62px;
+      }
+
+      .subjects-table input {
+        font-size: 0.82rem;
+        padding: 7px 4px;
+      }
+
+      .btn-row button {
+        font-size: 0.82rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <canvas id="mathCanvas" aria-hidden="true"></canvas>
+
+  <!-- ================= LANDING PAGE VIEW ================= -->
+  <section id="landingPage" aria-label="Welcome Landing Page">
+    <div class="landing-hero">
+      <img src="image/favicon.png" alt="GWA Computation Logo" class="landing-logo" onerror="this.style.display='none'">
+      <h1>🎓 GWA Computation</h1>
+      <p class="landing-tagline">
+        Compute your General Weighted Average quickly and accurately. Includes GPA % conversion, PDF download, class
+        averaging, multi A.Y. records, and offline saving.
+      </p>
+      <div class="landing-cta-row">
+        <button class="btn-hero-primary" type="button" onclick="enterCalculator()">Start Calculating</button>
+      </div>
+    </div>
+
+    <div class="landing-features">
+      <div class="feature-card">
+        <h3>📊 Accurate Weighted GWA</h3>
+        <p>Standard (Units × Grade) ÷ Total Units formula with portal rounding &amp; GPA percentage conversion.</p>
+      </div>
+      <div class="feature-card">
+        <h3>📄 PDF Download</h3>
+        <p>Download your individual GWA report or selected class records as a real PDF file on desktop or mobile.</p>
+      </div>
+      <div class="feature-card">
+        <h3>👥 Class Averaging</h3>
+        <p>View all saved student records together with automatic class average, highest, and lowest GWA.</p>
+      </div>
+      <div class="feature-card">
+        <h3>🗄️ Multi A.Y. Local Database</h3>
+        <p>Saves separate records per Academic Year and Student Number automatically in your browser.</p>
+      </div>
+    </div>
+
+    <footer class="app-footer">
+      <div>🎓 <strong>GWA Computation App</strong> — For reference &amp; educational use only.</div>
+      <div>Always verify official grades with your campus registrar or administrator.</div>
+      <div>Developed by <a href="https://github.com/FIE00" target="_blank"
+          rel="noopener noreferrer"><strong>FIE</strong></a></div>
+    </footer>
+  </section>
+
+  <!-- ================= MAIN APP VIEW ================= -->
+  <main class="app-wrapper" id="appWrapper" style="display: none;">
+    <div class="container">
+      <header id="appHeader">
+        <h1 id="pageTitle">🎓 GWA Computation</h1>
+        <p id="pageSubtitle">General Weighted Average Calculator</p>
+        <div class="header-actions">
+          <button class="home-btn" id="homeBtn" type="button" onclick="showLandingPage()"
+            title="Back to Landing Page">🏠 Home</button>
+          <button class="class-btn" id="classBtn" type="button" onclick="showClassPage()" title="Class Average">👥
+            Records</button>
+          <button class="settings-btn" id="settingsBtn" type="button" onclick="handleHeaderBtn()">⚙️ Settings</button>
+        </div>
+        <div class="save-indicator" id="saveIndicator" role="status" aria-live="polite"></div>
+      </header>
+
+      <div class="pages-viewport" id="pagesViewport">
+        <!-- MAIN CALCULATOR PAGE -->
+        <div class="page" id="mainPage">
+          <div class="student-info">
+            <input type="text" id="studentName" placeholder="Student Name" autocomplete="off">
+            <input type="text" id="studentNumber" placeholder="Student Number" autocomplete="off">
+            <input type="text" id="academicYear" placeholder="A.Y. (e.g., 2024–2025)" autocomplete="off">
+          </div>
+
+          <table class="subjects-table" id="subjectsTable">
+            <thead>
+              <tr>
+                <th>Subject</th>
+                <th>Units</th>
+                <th>Grade</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="subjectsBody"></tbody>
+          </table>
+
+          <div class="btn-row">
+            <button class="btn btn-add" id="addSubject" type="button">➕ Add Subject</button>
+            <button class="btn btn-save-ay" id="saveAYBtn" type="button">💾 Save this A.Y. Record</button>
+            <button class="btn btn-new-ay" id="newAYBtn" type="button">📄 Start New A.Y. (Keep Saved)</button>
+          </div>
+
+          <div class="actions">
+            <button class="btn btn-primary" id="computeBtn" type="button">Compute GWA</button>
+          </div>
+
+          <div class="result" id="result">
+            <div class="result-top-bar">
+              <button class="btn-pdf" id="exportCurrentPdfBtn" type="button">📄 Download Result as PDF</button>
+            </div>
+            <div class="result-layout">
+              <div class="result-left">
+                <div id="resultStudent"></div>
+                <div class="gwa-display">
+                  <div class="gwa-label">General Weighted Average</div>
+                  <div class="gwa-value" id="gwaValue">—</div>
+                  <div class="gwa-conversion">
+                    <div class="conv-item">
+                      <span class="conv-label">Percentage Equivalent</span>
+                      <span class="conv-val" id="gwaPercent">—</span>
+                    </div>
+                    <div class="conv-item">
+                      <span class="conv-label">4.0 GPA Scale</span>
+                      <span class="conv-val" id="gwaScale4">—</span>
+                    </div>
+                  </div>
+                  <div class="gwa-raw" id="gwaRaw"></div>
+                  <div class="gwa-remark" id="gwaRemark"></div>
+                </div>
+
+                <div class="summary-stats">
+                  <div class="stat">
+                    <div class="stat-label">Total Units</div>
+                    <div class="stat-value" id="totalUnits">—</div>
+                  </div>
+                  <div class="stat">
+                    <div class="stat-label">Subjects</div>
+                    <div class="stat-value" id="totalSubjects">—</div>
+                  </div>
+                  <div class="stat">
+                    <div class="stat-label">Lowest Grade</div>
+                    <div class="stat-value" id="lowestGrade">—</div>
+                  </div>
+                  <div class="stat">
+                    <div class="stat-label">Highest Grade</div>
+                    <div class="stat-value" id="highestGrade">—</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="result-right">
+                <div class="breakdown">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Subject</th>
+                        <th>Units</th>
+                        <th>Grade</th>
+                        <th>Units × Grade</th>
+                      </tr>
+                    </thead>
+                    <tbody id="breakdownBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SETTINGS PAGE -->
+        <div class="page" id="settingsPage" style="display: none;">
+          <div class="settings-header">
+            <button class="back-btn" id="backBtn" type="button" onclick="showMainPage()">← Back to Calculator</button>
+            <h2>Application Settings</h2>
+          </div>
+
+          <div class="settings-grid">
+            <div class="setting-card toggle-row glass-surface">
+              <div class="toggle-text">
+                <h3>🌙 Dark Mode</h3>
+                <p>Switch between light and dark appearance for the entire application.</p>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="darkModeToggle" aria-label="Toggle Dark Mode">
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="setting-card glass-surface">
+              <h3>Portal Rounding Mode</h3>
+              <p>Choose how the computed raw GWA is rounded to match your school portal's grading rules.</p>
+              <select id="roundingMode">
+                <option value="nearest025" selected>Round to nearest 0.25 (e.g., 1.96 → 2.00)</option>
+                <option value="ceil025">Always round up to next 0.25 (1.01–1.24 → 1.25)</option>
+                <option value="floor025">Always round down to lower 0.25 (1.26–1.49 → 1.25)</option>
+                <option value="nearest05">Round to nearest 0.50 (e.g., 1.76 → 2.00)</option>
+                <option value="2dec">Exact / 2 decimal places (no snapping)</option>
+              </select>
+            </div>
+
+            <div class="setting-card glass-surface">
+              <h3>📋 Sample Data</h3>
+              <p>Preview and load a generic placeholder sample dataset on its own dedicated page to test how the
+                calculator works.</p>
+              <button class="btn-sample" id="openSamplePageBtn" type="button" onclick="showSamplePage()">📋 Open Sample
+                Data Page →</button>
+            </div>
+
+            <div class="setting-card glass-surface">
+              <h3>⚠️ Danger Zone</h3>
+              <p>Permanently delete all saved A.Y. records and clear the current form. (Your Dark Mode and Rounding
+                preference will be kept.)</p>
+              <button class="clear-data-btn" id="clearDataBtn" type="button">🗑️ Clear All Saved Data</button>
+            </div>
+
+            <div class="setting-card settings-full glass-surface">
+              <h3>🗄️ Saved Academic Year Records <span id="recordCountBadge"
+                  style="font-size:0.88rem; color:var(--accent);"></span></h3>
+              <p>Every A.Y. you save or compute is stored as its own separate record. Click <strong>Load</strong> to
+                restore a record or <strong>Delete</strong> to remove it.</p>
+              <div class="ay-records" id="ayRecordsList">
+                <div class="empty-db">No saved records yet.</div>
+              </div>
+            </div>
+
+            <div class="setting-card disclaimer-card settings-full glass-surface">
+              <h3>📌 Note &amp; Disclaimer</h3>
+              <p><strong>This application is for reference and estimation purposes only.</strong> While it follows
+                standard General Weighted Average (GWA) formulas and common rounding rules, it <strong>does not
+                  guarantee</strong> that the computed result will exactly match your official school portal, registrar,
+                or campus records.</p>
+              <ul>
+                <li>Actual GWA computation may vary depending on your institution's specific policies (e.g., excluding
+                  PE/NSTP, different unit weights, transmutation tables, or rounding rules).</li>
+                <li>Saved records are stored locally in this browser only and are not synced with your school's official
+                  database.</li>
+                <li>For official grades, transcript requests, or academic standing, please <strong>contact your campus
+                    registrar or administrator</strong>.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- SAMPLE DATA PAGE -->
+        <div class="page" id="samplePage" style="display: none;">
+          <div class="settings-header">
+            <button class="back-btn" type="button" onclick="showSettingsPage()">← Back to Settings</button>
+            <h2>📋 Sample Data Preview</h2>
+          </div>
+
+          <div class="setting-card glass-surface">
+            <h3>Fake Sample Dataset (8 Subjects)</h3>
+            <p>A generic placeholder sample dataset for testing the calculator. Clicking Load saves your current A.Y.
+              first (if any), then loads this sample under a separate <strong>"Sample A.Y."</strong> record.</p>
+
+            <div class="sample-preview-box">
+              <table class="sample-preview-table">
+                <thead>
+                  <tr>
+                    <th>Subject</th>
+                    <th>Units</th>
+                    <th>Grade</th>
+                    <th>Units × Grade</th>
+                  </tr>
+                </thead>
+                <tbody id="samplePreviewBody"></tbody>
+              </table>
+            </div>
+
+            <div style="display:flex; gap:12px; flex-wrap:wrap;">
+              <button class="btn btn-primary" id="loadSampleIntoFormBtn" type="button">✓ Load This Sample into
+                Calculator</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- CLASS AVERAGE PAGE -->
+        <div class="page" id="classPage" style="display: none;">
+          <div class="settings-header">
+            <button class="back-btn" type="button" onclick="showMainPage()">← Back to Calculator</button>
+            <h2>👥 Class Average &amp; Records</h2>
+          </div>
+
+          <div class="class-summary-grid">
+            <div class="stat">
+              <div class="stat-label">Total Records</div>
+              <div class="stat-value" id="classCount">0</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">Class Average GWA</div>
+              <div class="stat-value" id="classAvgGwa">—</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">Highest GWA (Best)</div>
+              <div class="stat-value" id="classBestGwa">—</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">Lowest GWA</div>
+              <div class="stat-value" id="classWorstGwa">—</div>
+            </div>
+          </div>
+
+          <div class="setting-card glass-surface">
+            <h3>All Saved Student / A.Y. Records</h3>
+            <p>Select the specific student/class record(s) you want to export, or download all records at once.
+              Computation uses your current Portal Rounding Mode.</p>
+
+            <div class="class-table-wrap">
+              <table class="class-table">
+                <thead>
+                  <tr>
+                    <th><input type="checkbox" id="classSelectAll" class="class-checkbox"
+                        aria-label="Select all records"></th>
+                    <th>Student Name</th>
+                    <th>Student No.</th>
+                    <th>A.Y.</th>
+                    <th>Units</th>
+                    <th>GWA</th>
+                    <th>% Equivalent</th>
+                    <th>Remark</th>
+                  </tr>
+                </thead>
+                <tbody id="classTableBody">
+                  <tr>
+                    <td colspan="8" class="empty-db">No saved records yet.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="class-actions-bar">
+              <button class="btn-pdf" id="exportSelectedClassPdfBtn" type="button">📄 Download Selected as PDF</button>
+              <button class="btn-pdf" id="exportAllClassPdfBtn" type="button"
+                style="background: linear-gradient(145deg, rgba(37,99,235,0.92), rgba(29,78,216,0.8)); box-shadow: inset 0 1.5px 0 rgba(255,255,255,0.4), 0 6px 16px rgba(37,99,235,0.35);">📥
+                Download All as PDF</button>
+              <span class="selection-hint" id="selectionHint">0 selected</span>
+              <button class="btn btn-secondary" type="button" onclick="showMainPage()"
+                style="background: var(--btn-secondary-bg); color: var(--btn-secondary-text); border: 1px solid var(--glass-border); margin-left:auto;">Back
+                to Calculator</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* ================= 1. CONSTANTS & STATE ================= */
+      const STORE = 'gwa_grade_records_v5';
+      const PREFS = 'gwa_prefs_v5';
+      const SAMPLE_AY = 'Sample A.Y.';
+
+      const MODE_LABELS = {
+        nearest025: 'Nearest 0.25',
+        ceil025: 'Ceil 0.25',
+        floor025: 'Floor 0.25',
+        nearest05: 'Nearest 0.50',
+        '2dec': 'Exact (2 decimals)'
+      };
+
+      const REMARKS = [
+        [1.2, 'Outstanding'],
+        [1.5, 'Excellent'],
+        [1.75, 'Very Good'],
+        [2, 'Good'],
+        [2.5, 'Satisfactory'],
+        [3, 'Passing']
+      ];
+
+      const SAMPLE_SUBJECTS = [
+        ['INTRO TO COMPUTING', 3, 1.50],
+        ['DISCRETE MATHEMATICS', 3, 2.00],
+        ['PROGRAMMING FUNDAMENTALS', 3, 1.75],
+        ['WEB SYSTEMS', 2, 2.25],
+        ['DATABASE MANAGEMENT', 3, 1.75],
+        ['OPERATING SYSTEMS', 2, 2.50],
+        ['NETWORKING 1', 3, 2.00],
+        ['PHYSICAL EDUCATION', 2, 1.25]
+      ].map(([name, units, grade]) => ({ name, units: String(units), grade: String(grade) }));
+
+      const PAGES = {
+        mainPage: ['🎓 GWA Computation', 'General Weighted Average Calculator', '⚙️ Settings'],
+        settingsPage: ['⚙️ Settings', 'Configure application preferences', '← Back'],
+        samplePage: ['📋 Sample Data', 'Preview and load reference sample subjects', '← Back'],
+        classPage: ['👥 Class Average', 'Summary of all saved student records', '⚙️ Settings']
+      };
+
+      const $ = id => document.getElementById(id);
+      const body = $('subjectsBody');
+      const fields = {
+        studentName: $('studentName'),
+        studentNumber: $('studentNumber'),
+        academicYear: $('academicYear')
+      };
+
+      let currentId = null;
+      let dirty = false;
+      let timer = null;
+      let lastComputed = null;
+      let classRowsCache = [];
+      let page = 'mainPage';
+      let isAnimating = false;
+      let landingBusy = false;
+
+      const esc = v => String(v ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+      const cells = list => list.map(v => `<td>${esc(v)}</td>`).join('');
+      const lower = v => (v || '').toLowerCase();
+
+      /* ================= 2. STORAGE (LOCALSTORAGE + FALLBACK) ================= */
+      const memStore = {};
+      let storageBroken = false;
+      try {
+        const k = '__gwa_test__';
+        localStorage.setItem(k, '1');
+        localStorage.removeItem(k);
+      } catch { storageBroken = true; }
+
+      function read(key, fallback) {
+        if (!storageBroken) {
+          try {
+            const raw = localStorage.getItem(key);
+            if (raw !== null) return JSON.parse(raw);
+          } catch { storageBroken = true; }
+        }
+        return key in memStore ? JSON.parse(memStore[key]) : fallback;
+      }
+
+      function write(key, value) {
+        const str = JSON.stringify(value);
+        memStore[key] = str;
+        if (!storageBroken) {
+          try { localStorage.setItem(key, str); }
+          catch { storageBroken = true; }
+        }
+        return true;
+      }
+
+      function removeKey(key) {
+        delete memStore[key];
+        if (!storageBroken) {
+          try { localStorage.removeItem(key); } catch { }
+        }
+      }
+
+      const records = () => {
+        const r = read(STORE, []);
+        return Array.isArray(r) ? r : [];
+      };
+
+      /* ================= 3. TOAST & TWO-CLICK CONFIRM ================= */
+      const toastEl = $('saveIndicator');
+      let toastTimer;
+      function toast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2500);
+      }
+
+      function arm(btn, label, action) {
+        if (btn.armed) {
+          clearTimeout(btn.armed.timer);
+          btn.textContent = btn.armed.text;
+          btn.armed = null;
+          return action();
+        }
+        const text = btn.textContent;
+        btn.textContent = label;
+        btn.armed = {
+          text,
+          timer: setTimeout(() => {
+            btn.textContent = text;
+            btn.armed = null;
+          }, 3000)
+        };
+      }
+
+      /* ================= 4. GPA CONVERSION HELPERS ================= */
+      function gwaToPercent(gwa) {
+        if (gwa == null || isNaN(gwa)) return null;
+        const clamped = Math.max(1, Math.min(5, gwa));
+        const pct = clamped <= 3.00
+          ? 98 - (clamped - 1.00) * 11.5
+          : 75 - (clamped - 3.00) * 10;
+        return Math.max(50, Math.min(100, pct));
+      }
+
+      function gwaToScale4(gwa) {
+        if (gwa == null || isNaN(gwa)) return null;
+        if (gwa <= 1.25) return 4.0;
+        if (gwa <= 1.50) return 3.75;
+        if (gwa <= 1.75) return 3.5;
+        if (gwa <= 2.00) return 3.0;
+        if (gwa <= 2.25) return 2.75;
+        if (gwa <= 2.50) return 2.5;
+        if (gwa <= 2.75) return 2.25;
+        if (gwa <= 3.00) return 2.0;
+        if (gwa <= 4.00) return 1.0;
+        return 0.0;
+      }
+
+      /* ================= 5. FORM HELPERS ================= */
+      function addRow(s = {}) {
+        const tr = body.insertRow();
+        tr.innerHTML = `
+          <td><input type="text" class="subject-name" placeholder="e.g., Mathematics" value="${esc(s.name)}" autocomplete="off"></td>
+          <td><input type="number" class="subject-units" placeholder="e.g., 3" min="0" step="0.5" value="${esc(s.units)}"></td>
+          <td><input type="number" class="subject-grade" placeholder="e.g., 1.75" min="1" max="5" step="0.25" value="${esc(s.grade)}"></td>
+          <td><button class="btn btn-danger remove-row" type="button" aria-label="Remove subject">✕</button></td>`;
+      }
+
+      const getSubjects = () => [...body.rows].map(tr => ({
+        name: tr.querySelector('.subject-name').value.trim(),
+        units: tr.querySelector('.subject-units').value.trim(),
+        grade: tr.querySelector('.subject-grade').value.trim()
+      }));
+
+      const filled = s => Boolean(s.name || s.units || s.grade);
+
+      function fill(rec = {}) {
+        clearTimeout(timer);
+        for (const key in fields) fields[key].value = rec[key] || '';
+        body.innerHTML = '';
+        (rec.subjects?.length ? rec.subjects : [{}]).forEach(addRow);
+        currentId = rec.id || null;
+        dirty = false;
+        $('result').classList.remove('show');
+      }
+
+      function save(report) {
+        clearTimeout(timer);
+        const data = { subjects: getSubjects() };
+        for (const key in fields) data[key] = fields[key].value.trim();
+        if (!data.academicYear || !data.subjects.some(filled)) {
+          if (report) toast('Not saved: add an A.Y. and at least one subject.');
+          return false;
+        }
+        const list = records();
+        const sameAY = r => lower(r.academicYear) === lower(data.academicYear);
+        let i = list.findIndex(r => sameAY(r) && lower(r.studentNumber) === lower(data.studentNumber));
+        if (i < 0) i = list.findIndex(r => r.id === currentId && sameAY(r));
+        const rec = { ...data, id: i < 0 ? 'rec_' + Date.now() : list[i].id, updatedAt: Date.now() };
+        if (i < 0) list.unshift(rec); else list[i] = rec;
+        write(STORE, list);
+        currentId = rec.id;
+        dirty = false;
+        toast('Saved ✓');
+        renderRecords();
+        return true;
+      }
+
+      const safeToLeave = () => !dirty || !getSubjects().some(filled) || save(false);
+      function leave(btn, action) {
+        if (safeToLeave()) action();
+        else arm(btn, 'Unsaved! Click again to discard', action);
+      }
+
+      function renderRecords() {
+        const list = records();
+        $('recordCountBadge').textContent = `(${list.length} saved)`;
+        $('ayRecordsList').innerHTML = list.map(r => {
+          const n = (r.subjects || []).filter(filled).length;
+          return `<div class="ay-record">
+            <div class="ay-record-info">
+              <div class="ay-record-title">A.Y. ${esc(r.academicYear)}: ${esc(r.studentName || 'No Name')}</div>
+              <div class="ay-record-sub">Student No.: ${esc(r.studentNumber || '—')}, ${n} subject${n === 1 ? '' : 's'}</div>
+            </div>
+            <div class="ay-record-actions">
+              <button type="button" class="btn-sm btn-load" data-action="load" data-id="${esc(r.id)}">Load</button>
+              <button type="button" class="btn-sm btn-del" data-action="delete" data-id="${esc(r.id)}">Delete</button>
+            </div></div>`;
+        }).join('') || '<div class="empty-db">No saved records yet.</div>';
+      }
+
+      /* ================= 6. PAGE NAVIGATION ================= */
+      function showPage(id) {
+        if (id === page || isAnimating) return;
+        isAnimating = true;
+
+        const oldPageEl = $(page);
+        const newPageEl = $(id);
+        const headerEl = $('appHeader');
+
+        headerEl.classList.add('text-switching');
+
+        setTimeout(() => {
+          [$('pageTitle').textContent, $('pageSubtitle').textContent, $('settingsBtn').textContent] = PAGES[id];
+          headerEl.classList.remove('text-switching');
+        }, 140);
+
+        const viewport = $('pagesViewport');
+        viewport.style.minHeight = oldPageEl.offsetHeight + 'px';
+
+        oldPageEl.classList.remove('page-enter');
+        oldPageEl.classList.add('page-exit');
+
+        newPageEl.style.display = 'block';
+        newPageEl.classList.remove('page-exit');
+        newPageEl.classList.add('page-enter');
+
+        setTimeout(() => {
+          oldPageEl.style.display = 'none';
+          oldPageEl.classList.remove('page-exit');
+          viewport.style.minHeight = '';
+          newPageEl.classList.remove('page-enter');
+          page = id;
+          isAnimating = false;
+        }, 240);
+      }
+
+      function showMainPage() { showPage('mainPage'); }
+      function showSettingsPage() { renderRecords(); showPage('settingsPage'); }
+      function showSamplePage() { showPage('samplePage'); }
+      function showClassPage() { renderClassSummary(); showPage('classPage'); }
+      function handleHeaderBtn() { page === 'settingsPage' ? showMainPage() : showSettingsPage(); }
+
+      /* ================= 7. LANDING <-> APP TRANSITION ================= */
+      function enterCalculator() {
+        if (landingBusy) return;
+        landingBusy = true;
+        document.body.classList.add('transitioning');
+
+        const landing = $('landingPage');
+        const app = $('appWrapper');
+
+        landing.classList.remove('landing-enter');
+        landing.classList.add('landing-exit');
+
+        setTimeout(() => {
+          landing.classList.add('hidden');
+          landing.classList.remove('landing-exit');
+          landing.style.display = 'none';
+
+          app.style.display = 'flex';
+          app.classList.remove('app-exit');
+          void app.offsetWidth;
+          app.classList.add('app-enter');
+
+          page = 'mainPage';
+          for (const p in PAGES) $(p).style.display = p === 'mainPage' ? 'block' : 'none';
+          [$('pageTitle').textContent, $('pageSubtitle').textContent, $('settingsBtn').textContent] = PAGES.mainPage;
+
+          window.scrollTo({ top: 0, behavior: 'instant' });
+          document.body.classList.remove('transitioning');
+
+          setTimeout(() => {
+            app.classList.remove('app-enter');
+            landingBusy = false;
+          }, 600);
+        }, 360);
+      }
+
+      function showLandingPage() {
+        if (landingBusy) return;
+        landingBusy = true;
+        document.body.classList.add('transitioning');
+
+        const landing = $('landingPage');
+        const app = $('appWrapper');
+
+        app.classList.remove('app-enter');
+        app.classList.add('app-exit');
+
+        setTimeout(() => {
+          app.style.display = 'none';
+          app.classList.remove('app-exit');
+
+          landing.classList.remove('hidden');
+          landing.style.display = 'flex';
+          landing.classList.remove('landing-exit');
+          void landing.offsetWidth;
+          landing.classList.add('landing-enter');
+
+          window.scrollTo({ top: 0, behavior: 'instant' });
+          document.body.classList.remove('transitioning');
+
+          setTimeout(() => {
+            landing.classList.remove('landing-enter');
+            landingBusy = false;
+          }, 540);
+        }, 320);
+      }
+
+      window.enterCalculator = enterCalculator;
+      window.showLandingPage = showLandingPage;
+      window.showMainPage = showMainPage;
+      window.showSettingsPage = showSettingsPage;
+      window.showSamplePage = showSamplePage;
+      window.showClassPage = showClassPage;
+      window.handleHeaderBtn = handleHeaderBtn;
+
+      /* ================= 8. COMPUTATION ================= */
+      const round2 = v => Math.round((v + Number.EPSILON) * 100) / 100;
+      function portalGWA(raw, mode) {
+        if (mode === 'nearest025') return Math.round(raw * 4) / 4;
+        if (mode === 'nearest05') return Math.round(raw * 2) / 2;
+        if (mode === 'ceil025') return Math.ceil(raw * 4 - 1e-9) / 4;
+        if (mode === 'floor025') return Math.floor(raw * 4 + 1e-9) / 4;
+        return round2(raw);
+      }
+
+      function compute() {
+        const data = [];
+        for (const s of getSubjects().filter(filled)) {
+          const units = Number(s.units), grade = Number(s.grade);
+          if (!s.name) return toast('Enter a subject name for every row.');
+          if (!(units > 0)) return toast(`Invalid units for "${s.name}".`);
+          if (!(grade >= 1 && grade <= 5)) return toast(`Grade for "${s.name}" must be 1.00 to 5.00.`);
+          data.push({ name: s.name, units, grade });
+        }
+        if (!data.length) return toast('Add at least one subject.');
+
+        const units = data.reduce((t, d) => t + d.units, 0);
+        const sum = data.reduce((t, d) => t + d.units * d.grade, 0);
+        const select = $('roundingMode');
+        const raw = sum / units;
+        const gwa = portalGWA(raw, select.value);
+        const percent = gwaToPercent(gwa);
+        const scale4 = gwaToScale4(gwa);
+        const remark = REMARKS.find(([max]) => gwa <= max);
+        const { studentName: n, studentNumber: num, academicYear: ay } = fields;
+
+        lastComputed = {
+          studentName: n.value.trim(),
+          studentNumber: num.value.trim(),
+          academicYear: ay.value.trim(),
+          units,
+          sum,
+          rawGWA: raw,
+          gwa,
+          percent,
+          scale4,
+          remark: remark ? remark[1] : 'Failed',
+          roundingMode: select.value,
+          subjects: data
+        };
+
+        $('resultStudent').innerHTML = (n.value || num.value || ay.value) ? `<div class="result-student-box">
+          <div class="student-name">${esc(n.value || '—')}</div>
+          <div class="student-meta">Student No.: ${esc(num.value || '—')}</div>
+          <div class="student-meta">A.Y.: ${esc(ay.value || '—')}</div></div>` : '';
+        $('gwaValue').textContent = gwa.toFixed(2);
+        $('gwaPercent').textContent = percent != null ? percent.toFixed(2) + '%' : '—';
+        $('gwaScale4').textContent = scale4 != null ? scale4.toFixed(2) + ' / 4.0' : '—';
+        $('gwaRaw').textContent = `Raw GWA: ${raw.toFixed(4)} (${sum.toFixed(2)} ÷ ${units} units) • Rounding: ${MODE_LABELS[select.value] || select.value}`;
+        $('gwaRemark').textContent = remark ? remark[1] : 'Failed';
+        $('gwaRemark').className = 'gwa-remark ' + (remark ? 'remark-pass' : 'remark-fail');
+        $('totalUnits').textContent = units;
+        $('totalSubjects').textContent = data.length;
+        $('lowestGrade').textContent = Math.max(...data.map(d => d.grade)).toFixed(2);
+        $('highestGrade').textContent = Math.min(...data.map(d => d.grade)).toFixed(2);
+        $('breakdownBody').innerHTML = data.map(d =>
+          `<tr>${cells([d.name, d.units, d.grade.toFixed(2), (d.units * d.grade).toFixed(2)])}</tr>`).join('') +
+          `<tr style="font-weight:700;background:var(--total-row-bg)">${cells(['TOTAL', units, '—', sum.toFixed(2)])}</tr>`;
+        $('result').classList.add('show');
+        return true;
+      }
+
+      /* ================= 9. CLASS AVERAGE ================= */
+      function computeRecordMetrics(rec, mode) {
+        const subjects = (rec.subjects || []).filter(s => s.name && Number(s.units) > 0 && Number(s.grade) >= 1 && Number(s.grade) <= 5);
+        if (!subjects.length) return null;
+        const units = subjects.reduce((t, s) => t + Number(s.units), 0);
+        const sum = subjects.reduce((t, s) => t + Number(s.units) * Number(s.grade), 0);
+        const raw = sum / units;
+        const gwa = portalGWA(raw, mode);
+        const percent = gwaToPercent(gwa);
+        const remarkObj = REMARKS.find(([max]) => gwa <= max);
+        return {
+          id: rec.id,
+          name: rec.studentName || 'No Name',
+          number: rec.studentNumber || '—',
+          ay: rec.academicYear || '—',
+          units,
+          raw,
+          gwa,
+          percent,
+          remark: remarkObj ? remarkObj[1] : 'Failed',
+          pass: Boolean(remarkObj),
+          subjects
+        };
+      }
+
+      function updateSelectionHint() {
+        const checked = document.querySelectorAll('.class-row-check:checked').length;
+        $('selectionHint').textContent = `${checked} selected`;
+        const allBox = $('classSelectAll');
+        const boxes = document.querySelectorAll('.class-row-check');
+        allBox.checked = boxes.length > 0 && checked === boxes.length;
+      }
+
+      function renderClassSummary() {
+        const list = records();
+        const mode = $('roundingMode').value || 'nearest025';
+        const rows = [];
+
+        for (const rec of list) {
+          const m = computeRecordMetrics(rec, mode);
+          if (m) rows.push(m);
+        }
+        classRowsCache = rows;
+
+        $('classCount').textContent = rows.length;
+        $('classSelectAll').checked = false;
+
+        if (!rows.length) {
+          $('classAvgGwa').textContent = '—';
+          $('classBestGwa').textContent = '—';
+          $('classWorstGwa').textContent = '—';
+          $('classTableBody').innerHTML = '<tr><td colspan="8" class="empty-db">No saved records yet.</td></tr>';
+          $('selectionHint').textContent = '0 selected';
+          return;
+        }
+
+        const avg = rows.reduce((t, r) => t + r.gwa, 0) / rows.length;
+        const best = Math.min(...rows.map(r => r.gwa));
+        const worst = Math.max(...rows.map(r => r.gwa));
+
+        $('classAvgGwa').textContent = avg.toFixed(2);
+        $('classBestGwa').textContent = best.toFixed(2);
+        $('classWorstGwa').textContent = worst.toFixed(2);
+
+        $('classTableBody').innerHTML = rows.map((r, idx) => `
+          <tr>
+            <td><input type="checkbox" class="class-checkbox class-row-check" data-idx="${idx}" aria-label="Select ${esc(r.name)}"></td>
+            <td>${esc(r.name)}</td>
+            <td>${esc(r.number)}</td>
+            <td>${esc(r.ay)}</td>
+            <td>${r.units}</td>
+            <td><strong>${r.gwa.toFixed(2)}</strong></td>
+            <td>${r.percent != null ? r.percent.toFixed(2) + '%' : '—'}</td>
+            <td><span class="class-remark-badge ${r.pass ? 'badge-pass' : 'badge-fail'}">${esc(r.remark)}</span></td>
+          </tr>
+        `).join('');
+
+        $('selectionHint').textContent = '0 selected';
+      }
+
+      /* ================= 10. PDF / CSV DOWNLOAD ================= */
+      function sanitizeFilename(name) {
+        return String(name || 'report').replace(/[^a-z0-9\-_]+/gi, '_').replace(/^_+|_+$/g, '') || 'report';
+      }
+
+      function downloadBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+      }
+
+      function getJsPDF() {
+        return window.jspdf && window.jspdf.jsPDF ? window.jspdf.jsPDF : null;
+      }
+
+      function csvEscape(v) {
+        return '"' + String(v ?? '').replace(/"/g, '""') + '"';
+      }
+
+      function downloadCsvFallback(rows, filename) {
+        const csv = rows.map(r => r.map(csvEscape).join(',')).join('\r\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+        downloadBlob(blob, filename.replace(/\.pdf$/i, '.csv'));
+        toast('Downloaded CSV report (PDF library unavailable offline).');
+      }
+
+      function exportCurrentPDF() {
+        if (!lastComputed && !compute()) return;
+        const d = lastComputed;
+        const fileName = 'GWA_' + sanitizeFilename(d.studentName || 'Student') + '_' + sanitizeFilename(d.academicYear || 'AY') + '.pdf';
+
+        const jsPDFCtor = getJsPDF();
+        if (jsPDFCtor) {
+          const doc = new jsPDFCtor({ unit: 'pt', format: 'a4' });
+          const margin = 40;
+          let y = margin;
+
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(18);
+          doc.text('GWA Computation Report', margin, y);
+          y += 18;
+
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(10);
+          doc.setTextColor(90);
+          doc.text('General Weighted Average Summary', margin, y);
+          y += 24;
+
+          doc.setTextColor(20);
+          doc.setFontSize(11);
+          doc.text('Student Name: ' + (d.studentName || '—'), margin, y); y += 16;
+          doc.text('Student Number: ' + (d.studentNumber || '—'), margin, y); y += 16;
+          doc.text('Academic Year: ' + (d.academicYear || '—'), margin, y); y += 16;
+          doc.text('Rounding Mode: ' + (MODE_LABELS[d.roundingMode] || d.roundingMode), margin, y); y += 22;
+
+          doc.setDrawColor(37, 99, 235);
+          doc.setFillColor(240, 247, 255);
+          doc.roundedRect(margin, y, 515, 92, 8, 8, 'FD');
+          doc.setFontSize(9);
+          doc.setTextColor(71, 85, 105);
+          doc.text('GENERAL WEIGHTED AVERAGE', margin + 14, y + 18);
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(24);
+          doc.setTextColor(29, 78, 216);
+          doc.text(d.gwa.toFixed(2), margin + 14, y + 46);
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(10);
+          doc.setTextColor(20);
+          doc.text(
+            'Percentage Equivalent: ' + (d.percent != null ? d.percent.toFixed(2) + '%' : '—') +
+            '   |   4.0 GPA Scale: ' + (d.scale4 != null ? d.scale4.toFixed(2) : '—') +
+            '   |   Remark: ' + d.remark,
+            margin + 14, y + 66
+          );
+          doc.setTextColor(90);
+          doc.setFontSize(9);
+          doc.text('Raw GWA: ' + d.rawGWA.toFixed(4) + ' (' + d.sum.toFixed(2) + ' ÷ ' + d.units + ' units)', margin + 14, y + 82);
+          y += 112;
+
+          const colX = [margin, margin + 280, margin + 350, margin + 420];
+          doc.setFillColor(241, 245, 249);
+          doc.rect(margin, y, 515, 22, 'F');
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(10);
+          doc.setTextColor(30);
+          doc.text('Subject', colX[0] + 6, y + 15);
+          doc.text('Units', colX[1] + 6, y + 15);
+          doc.text('Grade', colX[2] + 6, y + 15);
+          doc.text('Units x Grade', colX[3] + 6, y + 15);
+          y += 22;
+
+          doc.setFont('helvetica', 'normal');
+          d.subjects.forEach(s => {
+            if (y > 760) { doc.addPage(); y = margin; }
+            doc.setDrawColor(203, 213, 225);
+            doc.line(margin, y + 18, margin + 515, y + 18);
+            doc.text(String(s.name).slice(0, 40), colX[0] + 6, y + 13);
+            doc.text(String(s.units), colX[1] + 6, y + 13);
+            doc.text(Number(s.grade).toFixed(2), colX[2] + 6, y + 13);
+            doc.text((s.units * s.grade).toFixed(2), colX[3] + 6, y + 13);
+            y += 20;
+          });
+
+          doc.setFont('helvetica', 'bold');
+          doc.text('TOTAL', colX[0] + 6, y + 14);
+          doc.text(String(d.units), colX[1] + 6, y + 14);
+          doc.text('-', colX[2] + 6, y + 14);
+          doc.text(d.sum.toFixed(2), colX[3] + 6, y + 14);
+          y += 38;
+
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(8);
+          doc.setTextColor(110);
+          doc.text('Generated by GWA Computation App — For reference and estimation purposes only.', margin, y);
+          doc.text('Always verify official grades with your campus registrar or administrator.', margin, y + 12);
+
+          doc.save(fileName);
+          toast('PDF downloaded ✓');
+          return;
+        }
+
+        const csvRows = [
+          ['Student Name', d.studentName || '—'],
+          ['Student Number', d.studentNumber || '—'],
+          ['Academic Year', d.academicYear || '—'],
+          ['Rounding Mode', MODE_LABELS[d.roundingMode] || d.roundingMode],
+          ['GWA', d.gwa.toFixed(2)],
+          ['Percentage Equivalent', d.percent != null ? d.percent.toFixed(2) + '%' : '—'],
+          ['4.0 GPA Scale', d.scale4 != null ? d.scale4.toFixed(2) : '—'],
+          ['Remark', d.remark],
+          ['Raw GWA', d.rawGWA.toFixed(4)],
+          [],
+          ['Subject', 'Units', 'Grade', 'Units x Grade']
+        ];
+        d.subjects.forEach(s => csvRows.push([s.name, s.units, Number(s.grade).toFixed(2), (s.units * s.grade).toFixed(2)]));
+        csvRows.push(['TOTAL', d.units, '—', d.sum.toFixed(2)]);
+        downloadCsvFallback(csvRows, fileName);
+      }
+
+      function downloadClassPDF(selectedOnly) {
+        const mode = $('roundingMode').value || 'nearest025';
+        let rows = classRowsCache.slice();
+
+        if (selectedOnly) {
+          const checkedIdx = [...document.querySelectorAll('.class-row-check:checked')]
+            .map(cb => Number(cb.dataset.idx));
+          rows = checkedIdx.map(i => classRowsCache[i]).filter(Boolean);
+          if (!rows.length) return toast('Select at least one student record first.');
+        } else if (!rows.length) {
+          return toast('No saved records to download.');
+        }
+
+        const avg = rows.reduce((t, r) => t + r.gwa, 0) / rows.length;
+        const best = Math.min(...rows.map(r => r.gwa));
+        const worst = Math.max(...rows.map(r => r.gwa));
+        const dateStr = new Date().toISOString().slice(0, 10);
+        const fileName = selectedOnly
+          ? 'class-gwa-selected-' + rows.length + '-' + dateStr + '.pdf'
+          : 'class-gwa-all-' + rows.length + '-' + dateStr + '.pdf';
+
+        const jsPDFCtor = getJsPDF();
+        if (jsPDFCtor) {
+          const doc = new jsPDFCtor({ unit: 'pt', format: 'a4', orientation: 'landscape' });
+          const margin = 36;
+          let y = margin;
+
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(18);
+          doc.text('Class GWA Summary Report', margin, y);
+          y += 18;
+
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(10);
+          doc.setTextColor(90);
+          doc.text('Generated from ' + (selectedOnly ? 'selected' : 'all saved') + ' student/A.Y. records • Rounding: ' + (MODE_LABELS[mode] || mode), margin, y);
+          y += 20;
+
+          doc.setDrawColor(37, 99, 235);
+          doc.setFillColor(240, 247, 255);
+          doc.roundedRect(margin, y, 770, 42, 6, 6, 'FD');
+          doc.setTextColor(30);
+          doc.setFontSize(11);
+          doc.text(
+            'Total Records: ' + rows.length + '   |   Class Average GWA: ' + avg.toFixed(2) +
+            '   |   Highest GWA (Best): ' + best.toFixed(2) + '   |   Lowest GWA: ' + worst.toFixed(2),
+            margin + 12, y + 26
+          );
+          y += 60;
+
+          const cols = [margin, margin + 190, margin + 300, margin + 400, margin + 460, margin + 530, margin + 610];
+          doc.setFillColor(241, 245, 249);
+          doc.rect(margin, y, 770, 22, 'F');
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(10);
+          doc.text('Student Name', cols[0] + 6, y + 15);
+          doc.text('Student No.', cols[1] + 6, y + 15);
+          doc.text('A.Y.', cols[2] + 6, y + 15);
+          doc.text('Units', cols[3] + 6, y + 15);
+          doc.text('GWA', cols[4] + 6, y + 15);
+          doc.text('% Eq.', cols[5] + 6, y + 15);
+          doc.text('Remark', cols[6] + 6, y + 15);
+          y += 22;
+
+          doc.setFont('helvetica', 'normal');
+          rows.forEach(r => {
+            if (y > 520) { doc.addPage(); y = margin; }
+            doc.setDrawColor(203, 213, 225);
+            doc.line(margin, y + 18, margin + 770, y + 18);
+            doc.text(String(r.name).slice(0, 26), cols[0] + 6, y + 13);
+            doc.text(String(r.number).slice(0, 16), cols[1] + 6, y + 13);
+            doc.text(String(r.ay).slice(0, 14), cols[2] + 6, y + 13);
+            doc.text(String(r.units), cols[3] + 6, y + 13);
+            doc.text(r.gwa.toFixed(2), cols[4] + 6, y + 13);
+            doc.text(r.percent != null ? r.percent.toFixed(2) + '%' : '—', cols[5] + 6, y + 13);
+            doc.text(String(r.remark), cols[6] + 6, y + 13);
+            y += 20;
+          });
+
+          doc.setFontSize(8);
+          doc.setTextColor(110);
+          doc.text('Generated by GWA Computation App — For reference and estimation purposes only. Verify official grades with your campus registrar/administrator.', margin, y + 26);
+
+          doc.save(fileName);
+          toast(selectedOnly ? 'Selected PDF (' + rows.length + ') downloaded ✓' : 'All records PDF (' + rows.length + ') downloaded ✓');
+          return;
+        }
+
+        const csvRows = [
+          ['Class GWA Summary Report'],
+          ['Total Records', rows.length],
+          ['Class Average GWA', avg.toFixed(2)],
+          ['Highest GWA (Best)', best.toFixed(2)],
+          ['Lowest GWA', worst.toFixed(2)],
+          ['Rounding', MODE_LABELS[mode] || mode],
+          [],
+          ['Student Name', 'Student Number', 'A.Y.', 'Units', 'GWA', '% Equivalent', 'Remark']
+        ];
+        rows.forEach(r => csvRows.push([
+          r.name, r.number, r.ay, r.units, r.gwa.toFixed(2),
+          r.percent != null ? r.percent.toFixed(2) + '%' : '—', r.remark
+        ]));
+        downloadCsvFallback(csvRows, fileName);
+      }
+
+      /* ================= 11. EVENT BINDINGS ================= */
+      function edited() {
+        dirty = true;
+        $('result').classList.remove('show');
+      }
+      function autosave() {
+        clearTimeout(timer);
+        timer = setTimeout(() => save(false), 700);
+      }
+
+      Object.values(fields).forEach(el => {
+        el.addEventListener('input', () => { clearTimeout(timer); edited(); });
+        el.addEventListener('change', () => save(false));
+      });
+      body.addEventListener('input', () => { edited(); autosave(); });
+      body.addEventListener('click', e => {
+        if (!e.target.closest('.remove-row')) return;
+        if (body.rows.length === 1) return toast('At least one subject is required.');
+        e.target.closest('tr').remove();
+        edited();
+        autosave();
+      });
+
+      $('addSubject').onclick = () => addRow();
+      $('saveAYBtn').onclick = () => save(true);
+      $('computeBtn').onclick = () => {
+        if (!compute()) return;
+        $('result').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        save(true);
+      };
+      $('newAYBtn').onclick = e => leave(e.currentTarget, () => {
+        fill();
+        fields.studentName.focus();
+      });
+
+      $('ayRecordsList').onclick = e => {
+        const btn = e.target.closest('button');
+        if (!btn) return;
+        const { action, id } = btn.dataset;
+        if (action === 'load') {
+          leave(btn, () => { fill(records().find(r => r.id === id)); showMainPage(); });
+        } else {
+          arm(btn, 'Confirm delete', () => {
+            clearTimeout(timer);
+            write(STORE, records().filter(r => r.id !== id));
+            if (id === currentId) fill();
+            renderRecords();
+          });
+        }
+      };
+
+      $('loadSampleIntoFormBtn').onclick = e => leave(e.currentTarget, () => {
+        fill({
+          academicYear: SAMPLE_AY,
+          studentName: 'Sample Student',
+          studentNumber: '000000000',
+          subjects: SAMPLE_SUBJECTS
+        });
+        if (save(true)) showMainPage();
+      });
+
+      $('exportCurrentPdfBtn').onclick = exportCurrentPDF;
+      $('exportSelectedClassPdfBtn').onclick = () => downloadClassPDF(true);
+      $('exportAllClassPdfBtn').onclick = () => downloadClassPDF(false);
+
+      $('classSelectAll').addEventListener('change', e => {
+        const checked = e.target.checked;
+        document.querySelectorAll('.class-row-check').forEach(cb => { cb.checked = checked; });
+        updateSelectionHint();
+      });
+
+      $('classTableBody').addEventListener('change', e => {
+        if (e.target.classList.contains('class-row-check')) updateSelectionHint();
+      });
+
+      /* ================= 12. THEME & PREFERENCES ================= */
+      const savePrefs = () => write(PREFS, {
+        darkMode: $('darkModeToggle').checked,
+        roundingMode: $('roundingMode').value
+      });
+
+      function applyTheme() {
+        document.body.classList.toggle('dark-mode', $('darkModeToggle').checked);
+      }
+
+      $('darkModeToggle').onchange = () => { applyTheme(); savePrefs(); };
+      $('roundingMode').onchange = () => {
+        savePrefs();
+        if ($('result').classList.contains('show')) compute();
+        if (page === 'classPage') renderClassSummary();
+      };
+
+      $('clearDataBtn').onclick = e => arm(e.currentTarget, 'Click again to delete ALL', () => {
+        clearTimeout(timer);
+        removeKey(STORE);
+        fill();
+        applyTheme();
+        savePrefs();
+        renderRecords();
+        renderClassSummary();
+        toast('All saved grade records cleared. Theme kept.');
+      });
+
+      /* ================= 13. INITIALIZATION ================= */
+      const prefs = read(PREFS, {});
+      $('darkModeToggle').checked = Boolean(prefs.darkMode);
+      $('roundingMode').value = prefs.roundingMode || 'nearest025';
+      applyTheme();
+
+      (function renderSamplePreview() {
+        let totalUnits = 0, totalWeighted = 0;
+        const rowsHtml = SAMPLE_SUBJECTS.map(s => {
+          const u = Number(s.units), g = Number(s.grade);
+          const prod = u * g;
+          totalUnits += u;
+          totalWeighted += prod;
+          return `<tr>${cells([s.name, u, g.toFixed(2), prod.toFixed(2)])}</tr>`;
+        }).join('');
+        $('samplePreviewBody').innerHTML = rowsHtml +
+          `<tr class="total-preview">${cells(['TOTAL', totalUnits, '—', totalWeighted.toFixed(2)])}</tr>`;
+      })();
+
+      renderRecords();
+      renderClassSummary();
+      fill();
+
+      /* ================= 14. INTERACTIVE MATH SYMBOLS CANVAS ================= */
+      try {
+        (function initMathSymbols() {
+          const canvas = $('mathCanvas');
+          if (!canvas) return;
+          const ctx = canvas.getContext('2d');
+          const symbols = [
+            '+', '−', '×', '÷', '=', '%', '√', 'π', '∑', '∞', '±', '≈',
+            '≠', '≤', '≥', '∫', '∆', 'Ω', 'α', 'β', 'θ', 'λ', 'µ', '∂', '∈', '∩', '∪', '∴'
+          ];
+          const colors = ['#ffffff', '#93c5fd', '#fde047', '#a5b4fc', '#67e8f9', '#f9a8d4', '#86efac'];
+          let W = 0, H = 0, dpr = 1;
+          let particles = [];
+          const mouse = { x: -9999, y: -9999, active: false };
+
+          function resize() {
+            dpr = Math.min(window.devicePixelRatio || 1, 2);
+            W = window.innerWidth;
+            H = window.innerHeight;
+            canvas.width = W * dpr;
+            canvas.height = H * dpr;
+            canvas.style.width = W + 'px';
+            canvas.style.height = H + 'px';
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          }
+
+          function makeParticle() {
+            const depth = 0.55 + Math.random() * 0.85;
+            return {
+              x: Math.random() * W,
+              y: Math.random() * H,
+              vx: (Math.random() - 0.5) * 0.42,
+              vy: (Math.random() - 0.5) * 0.42,
+              char: symbols[Math.floor(Math.random() * symbols.length)],
+              size: (13 + Math.random() * 18) * depth,
+              color: colors[Math.floor(Math.random() * colors.length)],
+              alpha: 0.16 + Math.random() * 0.24,
+              depth,
+              angle: (Math.random() - 0.5) * 0.45,
+              spin: (Math.random() - 0.5) * 0.005
+            };
+          }
+
+          function initParticles() {
+            const count = Math.max(34, Math.min(78, Math.floor((W * H) / 20000)));
+            particles = Array.from({ length: count }, makeParticle);
+          }
+
+          function update() {
+            for (const p of particles) {
+              p.x += p.vx;
+              p.y += p.vy;
+              p.angle += p.spin;
+
+              if (mouse.active) {
+                const dx = p.x - mouse.x;
+                const dy = p.y - mouse.y;
+                const dist = Math.hypot(dx, dy);
+                const maxDist = 210;
+                if (dist < maxDist && dist > 0.5) {
+                  const proximity = 1 - dist / maxDist;
+                  const push = proximity * proximity * 1.45 * p.depth;
+                  p.vx += (dx / dist) * push;
+                  p.vy += (dy / dist) * push;
+                  p.spin += (dx >= 0 ? 1 : -1) * proximity * 0.015;
+                }
+              }
+
+              p.vx *= 0.955;
+              p.vy *= 0.955;
+              p.spin *= 0.96;
+
+              if (Math.hypot(p.vx, p.vy) < 0.12) {
+                p.vx += (Math.random() - 0.5) * 0.08;
+                p.vy += (Math.random() - 0.5) * 0.08;
+              }
+
+              const pad = 26;
+              if (p.x < pad) { p.x = pad; p.vx = Math.abs(p.vx) * 0.85 + 0.1; }
+              if (p.x > W - pad) { p.x = W - pad; p.vx = -Math.abs(p.vx) * 0.85 - 0.1; }
+              if (p.y < pad) { p.y = pad; p.vy = Math.abs(p.vy) * 0.85 + 0.1; }
+              if (p.y > H - pad) { p.y = H - pad; p.vy = -Math.abs(p.vy) * 0.85 - 0.1; }
+            }
+          }
+
+          function draw() {
+            ctx.clearRect(0, 0, W, H);
+            for (const p of particles) {
+              ctx.save();
+              ctx.translate(p.x, p.y);
+              ctx.rotate(p.angle);
+              ctx.globalAlpha = p.alpha;
+              ctx.fillStyle = p.color;
+              ctx.shadowColor = p.color;
+              ctx.shadowBlur = 8;
+              ctx.font = `700 ${p.size}px "Segoe UI", system-ui, sans-serif`;
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(p.char, 0, 0);
+              ctx.restore();
+            }
+          }
+
+          function loop() {
+            update();
+            draw();
+            requestAnimationFrame(loop);
+          }
+
+          window.addEventListener('pointermove', e => {
+            mouse.x = e.clientX;
+            mouse.y = e.clientY;
+            mouse.active = true;
+          }, { passive: true });
+
+          window.addEventListener('pointerleave', () => { mouse.active = false; });
+          window.addEventListener('touchend', () => { mouse.active = false; }, { passive: true });
+          window.addEventListener('resize', () => {
+            resize();
+            initParticles();
+          });
+
+          resize();
+          initParticles();
+
+          if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            loop();
+          } else {
+            draw();
+          }
+        })();
+      } catch (err) {
+        console.warn('Math symbols canvas skipped:', err);
+      }
+    })();
+  </script>
+</body>
+
+</html>
