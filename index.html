@@ -17,7 +17,6 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 
   <style>
-    /* ================= 1. RESET & DESIGN TOKENS ================= */
     * {
       box-sizing: border-box;
       margin: 0;
@@ -97,6 +96,7 @@
     html,
     body {
       width: 100%;
+      max-width: 100%;
       overflow-x: hidden;
     }
 
@@ -117,7 +117,6 @@
       overflow: hidden;
     }
 
-    /* ================= 2. SHARED GLASS & BUTTON UTILITIES ================= */
     .glass-surface {
       backdrop-filter: blur(18px) saturate(145%);
       -webkit-backdrop-filter: blur(18px) saturate(145%);
@@ -149,7 +148,7 @@
       transition: opacity 0.4s ease;
     }
 
-    /* ================= 3. LANDING PAGE ================= */
+    /* ================= LANDING VIEW ================= */
     #landingPage {
       display: flex;
       flex-direction: column;
@@ -414,9 +413,10 @@
       position: relative;
     }
 
-    /* ================= 4. MAIN CONTAINER & HEADER ================= */
+    /* ================= MAIN CONTAINER & HEADER ================= */
     .container {
       width: 100%;
+      max-width: 100%;
       background: var(--glass-bg);
       backdrop-filter: blur(22px) saturate(155%);
       -webkit-backdrop-filter: blur(22px) saturate(155%);
@@ -544,15 +544,17 @@
       transform: translateX(-50%) translateY(0);
     }
 
-    /* ================= 5. PAGE TRANSITIONS & SHARED LAYOUTS ================= */
+    /* ================= PAGE TRANSITIONS & SHARED LAYOUTS ================= */
     .pages-viewport {
       position: relative;
       overflow: hidden;
+      max-width: 100%;
     }
 
     .page {
       padding: 36px 40px 40px;
       will-change: transform, opacity;
+      max-width: 100%;
     }
 
     .page.page-enter {
@@ -646,6 +648,7 @@
       transition: transform 0.25s ease, box-shadow 0.25s ease;
       position: relative;
       overflow: hidden;
+      min-width: 0;
     }
 
     .setting-card::before {
@@ -785,12 +788,13 @@
       transform: translateX(24px);
     }
 
-    /* ================= 6. FORM & TABLES ================= */
+    /* ================= FORM & TABLES ================= */
     .student-info {
       display: grid;
       grid-template-columns: 1.2fr 1fr 1fr;
       gap: 16px;
       margin-bottom: 22px;
+      max-width: 100%;
     }
 
     .student-info input {
@@ -823,9 +827,11 @@
 
     .subjects-table {
       width: 100%;
+      max-width: 100%;
       border-collapse: separate;
       border-spacing: 0 10px;
       margin-bottom: 18px;
+      table-layout: fixed;
     }
 
     .subjects-table th {
@@ -915,7 +921,7 @@
       text-align: center;
     }
 
-    /* ================= 7. BUTTONS ================= */
+    /* ================= BUTTONS ================= */
     .btn-row {
       display: flex;
       flex-wrap: wrap;
@@ -1096,7 +1102,7 @@
       border-color: rgba(185, 28, 28, 0.6);
     }
 
-    /* ================= 8. RESULT PANEL ================= */
+    /* ================= RESULT PANEL ================= */
     .result {
       background: var(--result-bg);
       backdrop-filter: blur(18px);
@@ -1110,6 +1116,8 @@
         inset 0 -1.5px 0 var(--glass-inner-dark),
         var(--shadow-md);
       animation: pageEnter 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      max-width: 100%;
+      overflow: hidden;
     }
 
     .result.show {
@@ -1134,6 +1142,7 @@
       display: flex;
       flex-direction: column;
       gap: 16px;
+      min-width: 0;
     }
 
     .gwa-display {
@@ -1212,6 +1221,7 @@
       color: var(--light);
       line-height: 1.4;
       position: relative;
+      word-break: break-word;
     }
 
     .gwa-remark {
@@ -1233,6 +1243,7 @@
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 12px;
+      max-width: 100%;
     }
 
     .stat {
@@ -1245,6 +1256,7 @@
       border: 1px solid var(--glass-border);
       box-shadow: inset 0 1.5px 0 var(--glass-highlight), var(--shadow-sm);
       transition: transform 0.2s ease;
+      min-width: 0;
     }
 
     .stat:hover {
@@ -1273,28 +1285,46 @@
       border: 1px solid var(--glass-border);
       box-shadow: inset 0 1.5px 0 var(--glass-highlight), var(--shadow-sm);
       overflow-x: auto;
+      max-width: 100%;
     }
 
     .breakdown table {
       width: 100%;
       border-collapse: collapse;
+      table-layout: fixed;
     }
 
     .breakdown th,
     .breakdown td {
-      padding: 10px 12px;
+      padding: 10px 8px;
       text-align: left;
       border-bottom: 1px solid var(--table-border);
+      word-break: break-word;
+      font-size: 0.92rem;
     }
 
     .breakdown th {
-      font-size: 0.8rem;
+      font-size: 0.76rem;
       color: var(--muted);
       text-transform: uppercase;
     }
 
-    .breakdown td:last-child,
-    .breakdown th:last-child {
+    .breakdown th:first-child,
+    .breakdown td:first-child {
+      width: 42%;
+    }
+
+    .breakdown th:nth-child(2),
+    .breakdown td:nth-child(2),
+    .breakdown th:nth-child(3),
+    .breakdown td:nth-child(3) {
+      width: 17%;
+      text-align: center;
+    }
+
+    .breakdown th:last-child,
+    .breakdown td:last-child {
+      width: 24%;
       text-align: right;
     }
 
@@ -1327,6 +1357,7 @@
       padding: 18px;
       margin: 20px 0;
       overflow-x: auto;
+      max-width: 100%;
     }
 
     .sample-preview-table {
@@ -1359,7 +1390,7 @@
       background: var(--total-row-bg);
     }
 
-    /* ================= 9. SAVED RECORDS & CLASS TABLE ================= */
+    /* ================= SAVED RECORDS & CLASS TABLE ================= */
     .ay-records {
       display: flex;
       flex-direction: column;
@@ -1474,7 +1505,7 @@
     .class-table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 680px;
+      min-width: 620px;
     }
 
     .class-table th,
@@ -1568,7 +1599,7 @@
       font-weight: 600;
     }
 
-    /* ================= 10. RESPONSIVE BREAKPOINTS ================= */
+    /* ================= RESPONSIVE ================= */
     @media (min-width: 1440px) {
 
       .app-wrapper,
@@ -1613,7 +1644,7 @@
       }
 
       .page {
-        padding: 28px;
+        padding: 24px;
       }
 
       .result-layout {
@@ -1666,7 +1697,7 @@
       }
 
       .page {
-        padding: 16px;
+        padding: 14px;
       }
 
       .landing-hero {
@@ -1710,32 +1741,32 @@
       }
 
       .subjects-table th {
-        font-size: 0.72rem;
+        font-size: 0.68rem;
       }
 
       .subjects-table input {
-        padding: 9px 6px;
-        font-size: 0.88rem;
+        padding: 8px 6px;
+        font-size: 0.86rem;
       }
 
       .subjects-table th:nth-child(2),
       .subjects-table td:nth-child(2) {
-        width: 68px;
+        width: 60px;
       }
 
       .subjects-table th:nth-child(3),
       .subjects-table td:nth-child(3) {
-        width: 74px;
+        width: 64px;
       }
 
       .subjects-table td:last-child {
-        width: 42px;
+        width: 36px;
       }
 
       .btn-danger {
-        padding: 6px 9px;
-        font-size: 0.82rem;
-        min-height: 36px;
+        padding: 6px 8px;
+        font-size: 0.78rem;
+        min-height: 34px;
       }
 
       .btn-row {
@@ -1745,13 +1776,13 @@
       .btn-row button {
         flex: 1 1 auto;
         text-align: center;
-        padding: 11px 12px;
-        font-size: 0.86rem;
+        padding: 10px 10px;
+        font-size: 0.84rem;
       }
 
       .btn {
-        padding: 12px 18px;
-        font-size: 0.95rem;
+        padding: 11px 16px;
+        font-size: 0.92rem;
       }
 
       .actions .btn-primary {
@@ -1759,11 +1790,20 @@
       }
 
       .result {
-        padding: 16px;
+        padding: 14px;
+      }
+
+      .result-top-bar {
+        margin-bottom: 12px;
+      }
+
+      .result-top-bar .btn-pdf {
+        width: 100%;
+        text-align: center;
       }
 
       .gwa-display {
-        padding: 18px 14px;
+        padding: 16px 12px;
       }
 
       .gwa-value {
@@ -1775,37 +1815,45 @@
         gap: 8px;
       }
 
+      .stat {
+        padding: 10px 6px;
+      }
+
       .stat-value {
-        font-size: 1.15rem;
+        font-size: 1.1rem;
       }
 
       .breakdown {
-        padding: 10px;
+        padding: 8px;
       }
 
       .breakdown th,
       .breakdown td {
-        padding: 8px 6px;
-        font-size: 0.86rem;
+        padding: 8px 4px;
+        font-size: 0.8rem;
+      }
+
+      .breakdown th {
+        font-size: 0.66rem;
       }
 
       .settings-header {
         gap: 10px;
-        margin-bottom: 16px;
+        margin-bottom: 14px;
         padding-bottom: 12px;
       }
 
       .settings-header h2 {
-        font-size: 1.2rem;
+        font-size: 1.15rem;
       }
 
       .back-btn {
         padding: 8px 12px;
-        font-size: 0.84rem;
+        font-size: 0.82rem;
       }
 
       .setting-card {
-        padding: 15px;
+        padding: 14px;
       }
 
       .toggle-row {
@@ -1824,7 +1872,7 @@
       }
 
       footer.app-footer {
-        font-size: 0.76rem;
+        font-size: 0.74rem;
         padding-top: 6px;
       }
 
@@ -1843,21 +1891,23 @@
 
       .subjects-table th:nth-child(2),
       .subjects-table td:nth-child(2) {
-        width: 56px;
+        width: 52px;
       }
 
       .subjects-table th:nth-child(3),
       .subjects-table td:nth-child(3) {
-        width: 62px;
+        width: 56px;
       }
 
       .subjects-table input {
-        font-size: 0.82rem;
-        padding: 7px 4px;
+        font-size: 0.8rem;
+        padding: 6px 4px;
       }
 
-      .btn-row button {
-        font-size: 0.82rem;
+      .breakdown th,
+      .breakdown td {
+        font-size: 0.74rem;
+        padding: 7px 3px;
       }
     }
 
@@ -1881,7 +1931,7 @@
   <!-- ================= LANDING PAGE VIEW ================= -->
   <section id="landingPage" aria-label="Welcome Landing Page">
     <div class="landing-hero">
-      <img src="image/favicon.png" alt="GWA Computation Logo" class="landing-logo" onerror="this.style.display='none'">
+      <img src="" alt="GWA Computation Logo" class="landing-logo" onerror="this.style.display='none'">
       <h1>🎓 GWA Computation</h1>
       <p class="landing-tagline">
         Compute your General Weighted Average quickly and accurately. Includes GPA % conversion, PDF download, class
@@ -1914,8 +1964,7 @@
     <footer class="app-footer">
       <div>🎓 <strong>GWA Computation App</strong> — For reference &amp; educational use only.</div>
       <div>Always verify official grades with your campus registrar or administrator.</div>
-      <div>Developed by <a href="https://github.com/FIE00" target="_blank"
-          rel="noopener noreferrer"><strong>FIE</strong></a></div>
+      <div>Developed by <a href='https://github.com/FIE00' target='_blank' rel='noopener noreferrer'>FIE</a></div>
     </footer>
   </section>
 
@@ -2271,7 +2320,7 @@
       const cells = list => list.map(v => `<td>${esc(v)}</td>`).join('');
       const lower = v => (v || '').toLowerCase();
 
-      /* ================= 2. STORAGE (LOCALSTORAGE + FALLBACK) ================= */
+      /* ================= 2. STORAGE ================= */
       const memStore = {};
       let storageBroken = false;
       try {
@@ -2312,7 +2361,7 @@
         return Array.isArray(r) ? r : [];
       };
 
-      /* ================= 3. TOAST & TWO-CLICK CONFIRM ================= */
+      /* ================= 3. TOAST & CONFIRM ================= */
       const toastEl = $('saveIndicator');
       let toastTimer;
       function toast(msg) {
@@ -2340,7 +2389,7 @@
         };
       }
 
-      /* ================= 4. GPA CONVERSION HELPERS ================= */
+      /* ================= 4. GPA CONVERSION ================= */
       function gwaToPercent(gwa) {
         if (gwa == null || isNaN(gwa)) return null;
         const clamped = Math.max(1, Math.min(5, gwa));
@@ -2479,7 +2528,7 @@
       function showClassPage() { renderClassSummary(); showPage('classPage'); }
       function handleHeaderBtn() { page === 'settingsPage' ? showMainPage() : showSettingsPage(); }
 
-      /* ================= 7. LANDING <-> APP TRANSITION ================= */
+      /* ================= 7. LANDING TRANSITION ================= */
       function enterCalculator() {
         if (landingBusy) return;
         landingBusy = true;
